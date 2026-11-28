@@ -39,6 +39,41 @@ function fmtNum(val: number | null | undefined, digits = 1): string {
   return typeof val === 'number' && Number.isFinite(val) ? val.toFixed(digits) : '—';
 }
 
+export const TEAM_SCORING_HEADING = 'All-Team Scoring Details';
+
+export const TEAM_SCORING_COLUMNS = [
+  'Total OPR',
+  'Auto OPR',
+  'TeleOp OPR',
+  'Endgame OPR',
+  'Event OPR',
+  'DPR',
+  'CCWM',
+  'Avg RP',
+  'Avg / High Alliance Score',
+];
+
+export function buildTeamScoringRows(teams: CanonicalTeam[]) {
+  return [...teams].sort((a, b) => a.teamNumber - b.teamNumber).map((team) => {
+    const { stats, matchAggregates, rpSummary } = team;
+    return {
+      teamNumber: team.teamNumber,
+      teamName: team.name,
+      scores: [
+        fmtNum(stats.totalOpr),
+        fmtNum(stats.autoOpr),
+        fmtNum(stats.teleopOpr),
+        fmtNum(stats.endgameOpr),
+        fmtNum(matchAggregates?.opr),
+        fmtNum(matchAggregates?.dpr),
+        fmtNum(matchAggregates?.ccwm),
+        fmtNum(rpSummary?.officialRankingScore ?? stats.officialRankingScore ?? rpSummary?.avgRp, 2),
+        `${fmtNum(matchAggregates?.avgScore ?? stats.avgScore)} / ${fmtNum(matchAggregates?.maxScore, 0)}`,
+      ],
+    };
+  });
+}
+
 export function buildScoutingReportData(params: {
   snapshot: ScoutSnapshot;
   benchmarks: FieldBenchmarks;
@@ -180,6 +215,7 @@ export function buildScoutingReportData(params: {
 export function generateMarkdownReport(
   report: ScoutingReportData,
   aiExecutiveSummary?: string,
+  { includeTeamScoring = false }: { includeTeamScoring?: boolean } = {},
 ): string {
   const {
     snapshot,
@@ -319,6 +355,23 @@ export function generateMarkdownReport(
         `- Match ${match.label}: ${conflicts.map((c) => c.message).join(' ')}`,
       );
     });
+    lines.push('');
+  }
+
+  if (includeTeamScoring) {
+    lines.push(`## ${TEAM_SCORING_HEADING}`);
+    lines.push('');
+    const rows = buildTeamScoringRows(snapshot.teams);
+    if (rows.length === 0) {
+      lines.push('No teams are available in this snapshot.');
+    } else {
+      lines.push(`| Team | ${TEAM_SCORING_COLUMNS.join(' | ')} |`);
+      lines.push(`|---|${TEAM_SCORING_COLUMNS.map(() => '---:').join('|')}|`);
+      for (const { teamNumber, teamName, scores } of rows) {
+        const name = teamName.replace(/[\\|]/g, '\\$&').replace(/\s+/g, ' ').trim();
+        lines.push(`| #${teamNumber} ${name} | ${scores.join(' | ')} |`);
+      }
+    }
     lines.push('');
   }
 

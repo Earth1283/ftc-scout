@@ -25,7 +25,10 @@ import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import {
   buildReportAiBriefPrompt,
   buildScoutingReportData,
+  buildTeamScoringRows,
   generateMarkdownReport,
+  TEAM_SCORING_COLUMNS,
+  TEAM_SCORING_HEADING,
 } from '../core/reportGenerator';
 import type {
   AiBrief,
@@ -70,6 +73,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
   onSaveAiBrief,
 }) => {
   const [copied, setCopied] = React.useState(false);
+  const [includeTeamScoring, setIncludeTeamScoring] = React.useState(false);
   const [aiLoading, setAiLoading] = React.useState(false);
   const [aiError, setAiError] = React.useState<string | null>(null);
   const [expandedMatchKeys, setExpandedMatchKeys] = React.useState<
@@ -87,6 +91,10 @@ export const ReportView: React.FC<ReportViewProps> = ({
         statsMode,
       }),
     [snapshot, benchmarks, projections, picklist, matchSummary, statsMode],
+  );
+  const teamScoringRows = React.useMemo(
+    () => (includeTeamScoring ? buildTeamScoringRows(snapshot.teams) : []),
+    [includeTeamScoring, snapshot.teams],
   );
 
   const aiBrief = snapshot.aiBriefs['report:main'];
@@ -126,7 +134,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
   };
 
   const handleCopyMarkdown = async () => {
-    const md = generateMarkdownReport(report, aiBrief?.content);
+    const md = generateMarkdownReport(report, aiBrief?.content, { includeTeamScoring });
     try {
       await navigator.clipboard.writeText(md);
       setCopied(true);
@@ -137,7 +145,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
   };
 
   const handleDownloadMarkdown = () => {
-    const md = generateMarkdownReport(report, aiBrief?.content);
+    const md = generateMarkdownReport(report, aiBrief?.content, { includeTeamScoring });
     const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -203,6 +211,16 @@ export const ReportView: React.FC<ReportViewProps> = ({
               Event Matches
             </button>
           </div>
+
+          <label className="inline-flex h-8 items-center gap-2 px-2 text-xs font-medium text-[var(--text-secondary)] cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={includeTeamScoring}
+              onChange={(event) => setIncludeTeamScoring(event.target.checked)}
+              className="accent-[var(--accent-orange)]"
+            />
+            Include all team scoring details
+          </label>
 
           <button
             type="button"
@@ -893,6 +911,58 @@ export const ReportView: React.FC<ReportViewProps> = ({
             )}
           </section>
         </div>
+      )}
+
+      {includeTeamScoring && (
+        <section className="surface-card" aria-labelledby="report-team-scoring-heading">
+          <h3
+            id="report-team-scoring-heading"
+            className="px-5 py-3.5 bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)] font-display font-bold text-base print:break-after-avoid"
+          >
+            {TEAM_SCORING_HEADING}
+          </h3>
+          {teamScoringRows.length === 0 ? (
+            <p className="px-5 py-4 text-xs text-[var(--text-muted)]">
+              No teams are available in this snapshot.
+            </p>
+          ) : (
+            <div className="overflow-x-auto print:overflow-visible">
+              <table className="w-full border-collapse text-xs">
+                <thead>
+                  <tr className="bg-[var(--bg-subtle)]/50 border-b border-[var(--border-hairline)] text-[11px] text-[var(--text-secondary)]">
+                    <th scope="col" className="py-2.5 px-3 text-left">Team</th>
+                    {TEAM_SCORING_COLUMNS.map((label) => (
+                      <th key={label} scope="col" className="py-2.5 px-3 text-right">
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {teamScoringRows.map(({ teamNumber, teamName, scores }) => (
+                    <tr key={teamNumber} className="border-b border-[var(--border-hairline)] last:border-b-0 print:break-inside-avoid">
+                      <th scope="row" className="py-2.5 px-3 text-left font-medium">
+                        <button
+                          type="button"
+                          onClick={() => onSelectTeam(teamNumber)}
+                          className="text-left hover:text-[var(--accent-orange)]"
+                        >
+                          <span className="font-mono-num font-bold mr-1.5">#{teamNumber}</span>
+                          {teamName}
+                        </button>
+                      </th>
+                      {scores.map((score, index) => (
+                        <td key={TEAM_SCORING_COLUMNS[index]} className="py-2.5 px-3 text-right font-mono-num whitespace-nowrap">
+                          {score}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       )}
     </div>
   );

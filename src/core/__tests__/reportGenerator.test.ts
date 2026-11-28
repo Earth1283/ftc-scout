@@ -61,5 +61,16 @@ describe('comprehensive scouting report generator', () => {
     expect(md).toContain('## Cross-Vendor Conflicts');
     expect(md).toContain('#11115');
     expect(md).toContain('#15151');
+    expect(md).not.toContain('## All-Team Scoring Details');
+
+    const detailedMd = generateMarkdownReport(report, 'Focus on Endgame partners.', {
+      includeTeamScoring: true,
+    });
+    const scoringSection = detailedMd.split('## All-Team Scoring Details\n')[1];
+    expect(detailedMd).toContain(md);
+    expect(Array.from(scoringSection.matchAll(/^\| #(\d+) /gm), ([, number]) => Number(number)))
+      .toEqual(snapshot.teams.map((team) => team.teamNumber).sort((a, b) => a - b));
+    expect(scoringSection).toContain('| #11115 Gluten Free | 170.0 | 42.0 | 92.0 | 36.0 |');
+    expect(scoringSection).toContain('| #25884 Caldera Bots | — | — | — | — | — | — | — | — | — / — |');
   });
 });

@@ -219,6 +219,7 @@ const ALLOWED_HOSTS = new Set([
   'generativelanguage.googleapis.com',
   'api.ftcscout.org',
   'www.googleapis.com',
+  'mc5.leapmotorintl.com',
 ]);
 
 export default {
