@@ -17,6 +17,7 @@ import {
   WifiSlash,
 } from '@phosphor-icons/react';
 import type { ScoutSnapshot } from '../core/types';
+import type { BatchProgressEvent } from '../engine/orchestrator';
 
 export type WorkspaceTab =
   | 'setup'
@@ -36,6 +37,7 @@ interface LayoutProps {
   canRunBatch: boolean;
   isOnline: boolean;
   isBatchRunning: boolean;
+  refreshPhase: BatchProgressEvent['phase'] | null;
   snapshot: ScoutSnapshot | null;
   allSnapshots: ScoutSnapshot[];
   onSelectSnapshot: (id: string) => void;
@@ -64,6 +66,18 @@ const NAV_ITEMS: Array<{
   { id: 'ask', label: 'Ask', icon: ChatCircleText },
 ];
 
+const UPDATE_STAGE = {
+  step: 3,
+  label: 'Updating',
+  message: 'Updating the competition snapshot',
+};
+const REFRESH_STAGES = {
+  discovery: { step: 1, label: 'Fetching', message: 'Fetching live vendor data' },
+  history: { step: 2, label: 'Team data', message: 'Loading team history and media' },
+  reconcile: UPDATE_STAGE,
+  done: UPDATE_STAGE,
+};
+
 export const Layout: React.FC<LayoutProps> = ({
   activeTab,
   onSelectTab,
@@ -73,6 +87,7 @@ export const Layout: React.FC<LayoutProps> = ({
   canRunBatch,
   isOnline,
   isBatchRunning,
+  refreshPhase,
   snapshot,
   allSnapshots,
   onSelectSnapshot,
@@ -85,6 +100,7 @@ export const Layout: React.FC<LayoutProps> = ({
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const popoverRef = React.useRef<HTMLDivElement>(null);
   const [dataMenuOpen, setDataMenuOpen] = React.useState(false);
+  const refreshStage = refreshPhase && REFRESH_STAGES[refreshPhase];
 
   React.useEffect(() => {
     if (!dataMenuOpen) return;
@@ -280,15 +296,38 @@ export const Layout: React.FC<LayoutProps> = ({
               onClick={onLiveRefresh}
               disabled={isBatchRunning || !snapshot || !isOnline}
               aria-label="Force refresh live data from vendors (bypasses cache)"
-              className="btn-ghost h-8 px-2.5 text-xs inline-flex items-center gap-1.5"
+              aria-busy={Boolean(refreshStage)}
+              className="btn-ghost relative h-8 px-2.5 text-xs inline-flex items-center gap-1.5 aria-busy:opacity-100!"
             >
               <ArrowsClockwise
                 size={14}
                 weight="bold"
-                className={isBatchRunning ? 'animate-spin' : ''}
+                className={refreshStage ? 'motion-safe:animate-spin' : ''}
               />
-              <span className="hidden xl:inline">Refresh</span>
+              <span className="hidden xl:inline-block min-w-14">
+                {refreshStage?.label ?? 'Refresh'}
+              </span>
+              {refreshStage && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-1.5 bottom-0.5 grid grid-cols-3 gap-0.5"
+                >
+                  {[1, 2, 3].map((step) => (
+                    <span
+                      key={step}
+                      className={`h-0.5 rounded-full ${
+                        step <= refreshStage.step
+                          ? 'bg-[var(--accent-orange)]'
+                          : 'bg-[var(--border-strong)]'
+                      }`}
+                    />
+                  ))}
+                </span>
+              )}
             </button>
+            <span role="status" className="sr-only">
+              {refreshStage?.message}
+            </span>
 
             <button
               type="button"

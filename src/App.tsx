@@ -92,7 +92,9 @@ export function App() {
     null,
   );
 
-  const [isBatchRunning, setIsBatchRunning] = React.useState(false);
+  const [runningBatchMode, setRunningBatchMode] =
+    React.useState<'full' | 'live-refresh' | null>(null);
+  const isBatchRunning = runningBatchMode !== null;
   const [batchProgress, setBatchProgress] =
     React.useState<BatchProgressEvent | null>(null);
   const [batchError, setBatchError] = React.useState<string | null>(null);
@@ -220,7 +222,8 @@ export function App() {
     const controller = new AbortController();
     abortRef.current = controller;
 
-    setIsBatchRunning(true);
+    setRunningBatchMode(mode);
+    setBatchProgress(null);
     setBatchError(null);
 
     try {
@@ -254,20 +257,29 @@ export function App() {
         customPayload,
         bypassCache: mode === 'live-refresh',
         signal: controller.signal,
-        onProgress: (ev) => setBatchProgress(ev),
+        onProgress: (ev) => {
+          if (abortRef.current === controller) setBatchProgress(ev);
+        },
       });
 
+      if (abortRef.current !== controller) return;
       await refreshSnapshotList(res.snapshot);
       if (mode === 'live-refresh' && pitDbOnline && isOnline) {
         void syncSnapshotPitNotes(res.snapshot);
       }
       if (mode === 'full') setActiveTab('field');
     } catch (err) {
-      if (!(err instanceof DOMException && err.name === 'AbortError')) {
+      if (
+        abortRef.current === controller &&
+        !(err instanceof DOMException && err.name === 'AbortError')
+      ) {
         setBatchError(err instanceof Error ? err.message : String(err));
       }
     } finally {
-      setIsBatchRunning(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setRunningBatchMode(null);
+      }
     }
   };
 
@@ -726,6 +738,9 @@ export function App() {
       canRunBatch={canRunBatch}
       isOnline={isOnline}
       isBatchRunning={isBatchRunning}
+      refreshPhase={
+        runningBatchMode === 'live-refresh' ? batchProgress?.phase ?? 'discovery' : null
+      }
       snapshot={snapshot}
       allSnapshots={allSnapshots}
       onSelectSnapshot={(id) => {
