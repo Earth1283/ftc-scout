@@ -1,0 +1,281 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+
+  --bg-canvas: #0B0D11;
+  --bg-surface: #12151D;
+  --bg-subtle: #181C26;
+  --bg-hover: #1E2330;
+
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --text-primary: #F2F4F8;
+  --text-secondary: #A6AEBF;
+  --text-muted: #6E778B;
+
+  --accent-orange: #EC632B;
+  --accent-orange-hover: #D9541F;
+  --accent-orange-soft: rgba(236, 99, 43, 0.14);
+  --accent-orange-border: rgba(236, 99, 43, 0.34);
+
+  --red-ink: #FF8787;
+  --red-fill: rgba(239, 68, 68, 0.12);
+  --red-border: rgba(239, 68, 68, 0.30);
+
+  --blue-ink: #74B9FF;
+  --blue-fill: rgba(59, 130, 246, 0.12);
+  --blue-border: rgba(59, 130, 246, 0.30);
+
+  --red-vibrant-ink: #FF4D5E;
+  --red-vibrant-fill: rgba(239, 45, 66, 0.24);
+  --red-vibrant-border: rgba(255, 77, 94, 0.72);
+
+  --blue-vibrant-ink: #38A3FF;
+  --blue-vibrant-fill: rgba(37, 132, 255, 0.24);
+  --blue-vibrant-border: rgba(56, 163, 255, 0.72);
+
+  --ok-ink: #4ADE80;
+  --ok-fill: rgba(34, 197, 94, 0.12);
+  --ok-border: rgba(34, 197, 94, 0.28);
+
+  --warn-ink: #FBBF24;
+  --warn-fill: rgba(245, 158, 11, 0.12);
+  --warn-border: rgba(245, 158, 11, 0.28);
+
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.ambient-backdrop {
+  background:
+    radial-gradient(900px 360px at 14% -8%, rgba(236, 99, 43, 0.09), transparent 65%),
+    radial-gradient(700px 320px at 88% -10%, rgba(116, 185, 255, 0.06), transparent 65%),
+    var(--bg-canvas);
+}
+
+.surface-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.surface-card-strong {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 28px rgba(0, 0, 0, 0.28);
+}
+
+.input-field {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.input-field::placeholder {
+  color: var(--text-muted);
+}
+
+.input-field:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--accent-orange);
+  background: var(--bg-canvas);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(236, 99, 43, 0.72);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--accent-orange);
+  color: #FFFFFF;
+  border: 1px solid var(--accent-orange);
+  border-radius: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-orange-hover);
+  border-color: var(--accent-orange-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-ink {
+  background: var(--text-primary);
+  color: #0B0D11;
+  border: 1px solid var(--text-primary);
+  border-radius: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 120ms ease;
+}
+
+.btn-ink:hover:not(:disabled) {
+  background: #DCE2EE;
+}
+
+.btn-ink:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-ink:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.btn-ghost:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.drawer-enter {
+  animation: drawerSlideIn 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f5f7fa;
+    --bg-hover: #eef2f7;
+    --border-hairline: #d4d8e0;
+    --border-strong: #a0a8b8;
+    --text-primary: #111827;
+    --text-secondary: #374151;
+    --text-muted: #6b7280;
+    --red-ink: #b91c1c;
+    --blue-ink: #1d4ed8;
+    --ok-ink: #15803d;
+    --warn-ink: #b45309;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  .ambient-backdrop {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .surface-card,
+  .surface-card-strong {
+    box-shadow: none !important;
+    border-color: #d4d8e0 !important;
+  }
+
+  .print-section {
+    break-inside: avoid;
+  }
+}
