@@ -5,6 +5,7 @@ import {
   type PicklistEntry,
   type TeamAnalytics,
 } from './analytics';
+import { capitalizeLabel, formatAllianceLabel } from '../utils/formatters';
 import type {
   CanonicalMatch,
   CanonicalTeam,
@@ -160,7 +161,7 @@ export function buildScoutingReportData(params: {
   if (matchSummary.playedMatches > 0) {
     const hs = matchSummary.highScoreMatch;
     keyTakeaways.push(
-      `${matchSummary.playedMatches}/${matchSummary.totalMatches} matches played — avg winning alliance scores ${fmtNum(matchSummary.avgWinningScore)} pts${hs ? `; tournament high is ${hs.score} pts by ${hs.alliance.toUpperCase()} (${hs.teams.map((n) => `#${n}`).join(' + ')}) in ${hs.label}` : ''}.`,
+      `${matchSummary.playedMatches}/${matchSummary.totalMatches} matches played — avg winning alliance scores ${fmtNum(matchSummary.avgWinningScore)} pts${hs ? `; tournament high is ${hs.score} pts by ${formatAllianceLabel(hs.alliance)} (${hs.teams.map((n) => `#${n}`).join(' + ')}) in ${hs.label}` : ''}.`,
     );
   } else {
     keyTakeaways.push(
@@ -265,7 +266,7 @@ export function generateMarkdownReport(
   if (matchSummary.highScoreMatch) {
     const hs = matchSummary.highScoreMatch;
     lines.push(
-      `- **High Score:** ${hs.score} pts by ${hs.alliance.toUpperCase()} (${hs.teams.map((n) => `#${n}`).join(' + ')}) in ${hs.label}`,
+      `- **High Score:** ${hs.score} pts by ${formatAllianceLabel(hs.alliance)} (${hs.teams.map((n) => `#${n}`).join(' + ')}) in ${hs.label}`,
     );
   }
   lines.push('');
@@ -324,7 +325,7 @@ export function generateMarkdownReport(
           ? `Final ${p.match.scores.redTotal}-${p.match.scores.blueTotal}`
           : `Proj ${p.redProjected.total.toFixed(0)}-${p.blueProjected.total.toFixed(0)}`;
       lines.push(
-        `| ${p.match.label} | ${p.match.played ? 'Played' : 'Upcoming'} | ${p.ourAlliance?.toUpperCase() ?? '—'} | #${p.ourPartner ?? '?'} | ${p.opponents.map((n) => `#${n}`).join(', ')} | ${scoreText} | ${Math.round(prob * 100)}% | ${p.tacticalTags.join('; ') || '—'} |`,
+        `| ${p.match.label} | ${p.match.played ? 'Played' : 'Upcoming'} | ${p.ourAlliance ? formatAllianceLabel(p.ourAlliance) : '—'} | #${p.ourPartner ?? '?'} | ${p.opponents.map((n) => `#${n}`).join(', ')} | ${scoreText} | ${Math.round(prob * 100)}% | ${p.tacticalTags.join('; ') || '—'} |`,
       );
     });
     lines.push('');
@@ -334,7 +335,7 @@ export function generateMarkdownReport(
     lines.push('## Pit Scouting Action List');
     pitActionList.slice(0, 12).forEach(({ team, analytics }) => {
       lines.push(
-        `- **#${team.teamNumber} ${team.name}** [${analytics.pitPriority.toUpperCase()}]: ${analytics.pitReasons.join('; ')}`,
+        `- **#${team.teamNumber} ${team.name}** [${capitalizeLabel(analytics.pitPriority)}]: ${analytics.pitReasons.join('; ')}`,
       );
     });
     lines.push('');

@@ -68,21 +68,21 @@ export const TeamHoverTooltip: React.FC<TeamHoverTooltipProps> = ({
           }`}
         >
           {isFutureOpponent && (
-            <div className="px-2 py-1 rounded-[4px] bg-[var(--red-vibrant-fill)] border border-[var(--red-vibrant-border)] text-[var(--red-vibrant-ink)] text-[10px] font-mono-num font-bold tracking-wide flex items-center justify-between gap-2">
+            <div className="px-2 py-1 rounded-[4px] bg-[var(--red-vibrant-fill)] border border-[var(--red-vibrant-border)] text-[var(--red-vibrant-ink)] text-[11px] font-sans font-semibold flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1">
                 <Warning size={11} weight="fill" />
-                FUTURE OPPONENT
+                Upcoming Opponent
               </span>
-              <span className="truncate">
+              <span className="font-mono-num truncate">
                 {upcomingOpponentMatches.join(', ')}
               </span>
             </div>
           )}
 
           {isFuturePartner && (
-            <div className="px-2 py-1 rounded-[4px] bg-[var(--blue-vibrant-fill)] border border-[var(--blue-vibrant-border)] text-[var(--blue-vibrant-ink)] text-[10px] font-mono-num font-bold tracking-wide flex items-center justify-between gap-2">
-              <span>UPCOMING PARTNER</span>
-              <span className="truncate">
+            <div className="px-2 py-1 rounded-[4px] bg-[var(--blue-vibrant-fill)] border border-[var(--blue-vibrant-border)] text-[var(--blue-vibrant-ink)] text-[11px] font-sans font-semibold flex items-center justify-between gap-2">
+              <span>Upcoming Partner</span>
+              <span className="font-mono-num truncate">
                 {upcomingPartnerMatches.join(', ')}
               </span>
             </div>
@@ -90,10 +90,15 @@ export const TeamHoverTooltip: React.FC<TeamHoverTooltipProps> = ({
 
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="font-mono-num font-bold text-xs text-[var(--text-primary)]">
-                #{teamNumber} {isOurTeam ? '(OUR TEAM)' : ''}
+              <div className="font-mono-num font-bold text-sm text-[var(--text-primary)] leading-tight">
+                #{teamNumber}{' '}
+                {isOurTeam && (
+                  <span className="font-sans text-[11px] font-semibold text-[var(--accent-orange)]">
+                    (Our Team)
+                  </span>
+                )}
               </div>
-              <div className="text-xs text-[var(--text-secondary)] truncate">
+              <div className="text-xs font-medium text-[var(--text-secondary)] truncate">
                 {team?.name ?? 'Unknown Team'}
               </div>
             </div>
@@ -105,21 +110,21 @@ export const TeamHoverTooltip: React.FC<TeamHoverTooltipProps> = ({
           </div>
 
           {team && (
-            <div className="grid grid-cols-3 gap-1.5 p-2 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] font-mono-num text-[11px]">
+            <div className="grid grid-cols-3 gap-1.5 p-2 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] font-mono-num text-xs">
               <div>
-                <div className="text-[9px] text-[var(--text-muted)]">OPR</div>
+                <div className="text-[10px] font-sans text-[var(--text-muted)]">OPR</div>
                 <div className="font-bold text-[var(--accent-orange)]">
                   {effOpr > 0 ? effOpr.toFixed(1) : '—'}
                 </div>
               </div>
               <div>
-                <div className="text-[9px] text-[var(--text-muted)]">Avg RP</div>
+                <div className="text-[10px] font-sans text-[var(--text-muted)]">Avg RP</div>
                 <div className="font-bold text-[var(--text-primary)]">
                   {avgRpDisplay !== null ? avgRpDisplay.toFixed(2) : '—'}
                 </div>
               </div>
               <div>
-                <div className="text-[9px] text-[var(--text-muted)]">W-L-T</div>
+                <div className="text-[10px] font-sans text-[var(--text-muted)]">W-L-T</div>
                 <div className="font-bold text-[var(--text-secondary)]">
                   {team.stats.wins}-{team.stats.losses}-{team.stats.ties}
                 </div>

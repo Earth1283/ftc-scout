@@ -38,6 +38,11 @@ import type {
   VendorVault,
 } from '../core/types';
 import { DEFAULT_LLM_MODELS, generateLlmText } from '../vendors/llm/providers';
+import {
+  capitalizeLabel,
+  formatAllianceLabel,
+  formatVendorLabel,
+} from '../utils/formatters';
 
 interface ReportViewProps {
   snapshot: ScoutSnapshot;
@@ -281,7 +286,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
           <div>
             <div className="inline-flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-num uppercase text-[var(--accent-orange)] font-semibold">
+              <div className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-[var(--accent-orange)]">
                 <FileText size={13} weight="bold" />
                 {snapshot.season} · {snapshot.eventCode} ·{' '}
                 {statsMode === 'matches' ? 'Event Match OPR Model' : 'Blended Model'}
@@ -298,7 +303,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
                 )
               )}
             </div>
-            <h2 className="font-display font-extrabold text-xl mt-1">
+            <h2 className="font-display font-extrabold text-2xl mt-1">
               {snapshot.eventMeta.name}
             </h2>
             <p className="text-xs text-[var(--text-secondary)] mt-0.5">
@@ -308,16 +313,16 @@ export const ReportView: React.FC<ReportViewProps> = ({
             </p>
           </div>
           <div className="text-right text-[11px] font-mono-num text-[var(--text-muted)]">
-            <div>Sources: {snapshot.eventMeta.sources.map((s) => s.toUpperCase()).join(', ')}</div>
+            <div>Sources: {snapshot.eventMeta.sources.map((s) => formatVendorLabel(s)).join(', ')}</div>
             <div>Generated {new Date(report.generatedAt).toLocaleString()}</div>
           </div>
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
             Executive Takeaways
           </h3>
-          <ul className="space-y-1.5 text-xs text-[var(--text-primary)]">
+          <ul className="space-y-1.5 text-[13px] text-[var(--text-primary)]">
             {keyTakeaways.map((item, idx) => (
               <li key={idx} className="flex items-start gap-2 leading-relaxed">
                 <span className="font-mono-num text-[var(--accent-orange)] font-bold">
@@ -333,7 +338,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
           <div className="p-3.5 bg-[var(--bg-subtle)] border border-[var(--accent-orange-border)] rounded-[6px] space-y-1.5">
             <div className="flex items-center justify-between text-[11px] font-mono-num text-[var(--accent-orange)]">
               <span>
-                AI Executive Briefing · {aiBrief.vendor.toUpperCase()} ({aiBrief.model})
+                AI Executive Briefing · {formatVendorLabel(aiBrief.vendor)} ({aiBrief.model})
               </span>
               <span className="text-[var(--text-muted)]">
                 {new Date(aiBrief.createdAt).toLocaleTimeString()}
@@ -500,7 +505,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
               </span>
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono-num text-[var(--text-secondary)]">
-                  {matchSummary.highScoreMatch.alliance.toUpperCase()}:{' '}
+                  {formatAllianceLabel(matchSummary.highScoreMatch.alliance)}:{' '}
                   {matchSummary.highScoreMatch.teams.map((n) => `#${n}`).join(' + ')}
                 </span>
                 <button
@@ -529,18 +534,18 @@ export const ReportView: React.FC<ReportViewProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
             <thead>
-              <tr className="bg-[var(--bg-subtle)]/50 border-b border-[var(--border-hairline)] text-[11px] font-mono-num text-[var(--text-secondary)]">
-                <th className="py-2.5 px-3 text-left">#</th>
-                <th className="py-2.5 px-3 text-left">Team</th>
-                <th className="py-2.5 px-3 text-center">Rk</th>
-                <th className="py-2.5 px-3 text-center">W-L-T</th>
-                <th className="py-2.5 px-3 text-right">Avg RP</th>
-                <th className="py-2.5 px-3 text-right">Eff OPR</th>
-                <th className="py-2.5 px-3 text-right">Ev OPR</th>
-                <th className="py-2.5 px-3 text-right">DPR</th>
-                <th className="py-2.5 px-3 text-right">CCWM</th>
-                <th className="py-2.5 px-3 text-right">A / T / E</th>
-                <th className="py-2.5 px-3 text-right">High</th>
+              <tr className="bg-[var(--bg-subtle)]/50 border-b border-[var(--border-hairline)] text-[11px] font-sans font-medium text-[var(--text-muted)]">
+                <th className="py-2.5 px-3 text-left font-medium">#</th>
+                <th className="py-2.5 px-3 text-left font-medium">Team</th>
+                <th className="py-2.5 px-3 text-center font-medium">Rk</th>
+                <th className="py-2.5 px-3 text-center font-medium">W-L-T</th>
+                <th className="py-2.5 px-3 text-right font-medium">Avg RP</th>
+                <th className="py-2.5 px-3 text-right font-medium">Eff OPR</th>
+                <th className="py-2.5 px-3 text-right font-medium">Ev OPR</th>
+                <th className="py-2.5 px-3 text-right font-medium">DPR</th>
+                <th className="py-2.5 px-3 text-right font-medium">CCWM</th>
+                <th className="py-2.5 px-3 text-right font-medium">A / T / E</th>
+                <th className="py-2.5 px-3 text-right font-medium">High</th>
               </tr>
             </thead>
             <tbody>
@@ -597,7 +602,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
                           ).toFixed(2)
                         : '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono-num font-bold">
+                    <td className="py-2.5 px-3 text-right font-mono-num text-[13px] font-extrabold text-[var(--accent-orange)]">
                       {effectiveTotalOpr(t).toFixed(1)}
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono-num">
@@ -645,12 +650,12 @@ export const ReportView: React.FC<ReportViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr className="bg-[var(--bg-subtle)]/50 border-b border-[var(--border-hairline)] text-[11px] font-mono-num text-[var(--text-secondary)]">
-                  <th className="py-2 px-3 text-left">Pick</th>
-                  <th className="py-2 px-3 text-left">Team</th>
-                  <th className="py-2 px-3 text-right">Fit</th>
-                  <th className="py-2 px-3 text-right">OPR</th>
-                  <th className="py-2 px-3 text-left">Strategic Fit</th>
+                <tr className="bg-[var(--bg-subtle)]/50 border-b border-[var(--border-hairline)] text-[11px] font-sans font-medium text-[var(--text-muted)]">
+                  <th className="py-2 px-3 text-left font-medium">Pick</th>
+                  <th className="py-2 px-3 text-left font-medium">Team</th>
+                  <th className="py-2 px-3 text-right font-medium">Fit</th>
+                  <th className="py-2 px-3 text-right font-medium">OPR</th>
+                  <th className="py-2 px-3 text-left font-medium">Strategic Fit</th>
                 </tr>
               </thead>
               <tbody>
@@ -699,12 +704,12 @@ export const ReportView: React.FC<ReportViewProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-xs border-collapse">
                 <thead>
-                  <tr className="bg-[var(--bg-subtle)]/50 border-b border-[var(--border-hairline)] text-[11px] font-mono-num text-[var(--text-secondary)]">
-                    <th className="py-2 px-3 text-left">Match</th>
-                    <th className="py-2 px-3 text-left">Partner</th>
-                    <th className="py-2 px-3 text-left">Opponents</th>
-                    <th className="py-2 px-3 text-right">Result / Proj</th>
-                    <th className="py-2 px-3 text-right">Win%</th>
+                  <tr className="bg-[var(--bg-subtle)]/50 border-b border-[var(--border-hairline)] text-[11px] font-sans font-medium text-[var(--text-muted)]">
+                    <th className="py-2 px-3 text-left font-medium">Match</th>
+                    <th className="py-2 px-3 text-left font-medium">Partner</th>
+                    <th className="py-2 px-3 text-left font-medium">Opponents</th>
+                    <th className="py-2 px-3 text-right font-medium">Result / Proj</th>
+                    <th className="py-2 px-3 text-right font-medium">Win%</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -858,13 +863,13 @@ export const ReportView: React.FC<ReportViewProps> = ({
                       </span>
                     </div>
                     <span
-                      className={`px-1.5 py-0.5 text-[10px] font-mono-num uppercase rounded-[4px] border shrink-0 ${
+                      className={`px-1.5 py-0.5 text-[10px] font-mono-num rounded-[4px] border shrink-0 ${
                         analytics.pitPriority === 'high'
                           ? 'bg-[var(--warn-fill)] text-[var(--warn-ink)] border-[var(--warn-border)]'
                           : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--border-hairline)]'
                       }`}
                     >
-                      {analytics.pitPriority}
+                      {capitalizeLabel(analytics.pitPriority)}
                     </span>
                   </li>
                 ))}
@@ -929,10 +934,10 @@ export const ReportView: React.FC<ReportViewProps> = ({
             <div className="overflow-x-auto print:overflow-visible">
               <table className="w-full border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[var(--bg-subtle)]/50 border-b border-[var(--border-hairline)] text-[11px] text-[var(--text-secondary)]">
-                    <th scope="col" className="py-2.5 px-3 text-left">Team</th>
+                  <tr className="bg-[var(--bg-subtle)]/50 border-b border-[var(--border-hairline)] text-[11px] font-sans font-medium text-[var(--text-muted)]">
+                    <th scope="col" className="py-2.5 px-3 text-left font-medium">Team</th>
                     {TEAM_SCORING_COLUMNS.map((label) => (
-                      <th key={label} scope="col" className="py-2.5 px-3 text-right">
+                      <th key={label} scope="col" className="py-2.5 px-3 text-right font-medium">
                         {label}
                       </th>
                     ))}

@@ -1,4 +1,8 @@
 import type { VendorConfig, VendorId, VendorVault } from '../core/types';
+import {
+  DEFAULT_AUTO_REFRESH_MINUTES,
+  normalizeAutoRefreshMinutes,
+} from '../utils/autoRefresh';
 import { DEFAULT_LLM_MODELS } from '../vendors/llm/providers';
 
 const VAULT_STORAGE_KEY = 'ftc_scout_vendor_vault_v1';
@@ -31,6 +35,7 @@ export function createDefaultVault(): VendorVault {
     targetRegion: 'USCANO',
     customTeamList: '',
     scanTeamLimit: null,
+    autoRefreshMinutes: DEFAULT_AUTO_REFRESH_MINUTES,
     globalProxyUrl: '',
     activeLlmVendor: 'anthropic',
     vendors: {
@@ -69,6 +74,7 @@ export function loadVendorVault(): VendorVault {
     return {
       ...defaults,
       ...parsed,
+      autoRefreshMinutes: normalizeAutoRefreshMinutes(parsed.autoRefreshMinutes),
       vendors: mergedVendors,
     };
   } catch {

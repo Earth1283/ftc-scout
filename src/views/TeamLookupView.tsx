@@ -565,9 +565,9 @@ export const TeamLookupView: React.FC<TeamLookupViewProps> = ({
 
           {/* 4-Card Career KPI Strip */}
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="surface-card p-4 border-l-2 border-l-[var(--accent-orange)]">
+            <div className="surface-card-strong p-4 border-l-2 border-l-[var(--accent-orange)]">
               <div className="text-xs text-[var(--text-muted)]">Peak Season OPR</div>
-              <div className="font-mono-num font-extrabold text-2xl sm:text-3xl mt-1 text-[var(--accent-orange)]">
+              <div className="font-mono-num font-extrabold text-3xl mt-1 text-[var(--accent-orange)]">
                 {peakSeason?.totalOpr ? peakSeason.totalOpr.toFixed(1) : '—'}
               </div>
               <div className="text-xs font-mono-num text-[var(--text-secondary)] mt-0.5">
@@ -581,7 +581,7 @@ export const TeamLookupView: React.FC<TeamLookupViewProps> = ({
 
             <div className="surface-card p-4">
               <div className="text-xs text-[var(--text-muted)]">Active Seasons</div>
-              <div className="font-mono-num font-extrabold text-2xl sm:text-3xl mt-1">
+              <div className="font-mono-num font-bold text-2xl mt-1">
                 {career.seasons.length}
               </div>
               <div className="text-xs font-mono-num text-[var(--text-secondary)] mt-0.5">
@@ -593,7 +593,7 @@ export const TeamLookupView: React.FC<TeamLookupViewProps> = ({
 
             <div className="surface-card p-4">
               <div className="text-xs text-[var(--text-muted)]">Competitions Logged</div>
-              <div className="font-mono-num font-extrabold text-2xl sm:text-3xl mt-1">
+              <div className="font-mono-num font-bold text-2xl mt-1">
                 {totalCompetitions}
               </div>
               <div className="text-xs text-[var(--text-secondary)] mt-0.5">
@@ -603,7 +603,7 @@ export const TeamLookupView: React.FC<TeamLookupViewProps> = ({
 
             <div className="surface-card p-4">
               <div className="text-xs text-[var(--text-muted)]">All-Time Awards</div>
-              <div className="font-mono-num font-extrabold text-2xl sm:text-3xl mt-1 text-[var(--warn-ink)]">
+              <div className="font-mono-num font-bold text-2xl mt-1 text-[var(--warn-ink)]">
                 {career.totalAwards}
               </div>
               <div className="text-xs text-[var(--text-secondary)] mt-0.5">
@@ -614,7 +614,7 @@ export const TeamLookupView: React.FC<TeamLookupViewProps> = ({
 
           {career.rookieYear !== null && career.rookieYear < 2019 && (
             <div className="text-xs font-mono-num text-[var(--text-muted)] px-1">
-              Note: Team #{career.teamNumber} joined FTC in {career.rookieYear}; FTCScout&apos;s digital match and OPR archive starts in the 2019–20 (SKYSTONE) season.
+              Note: Team #{career.teamNumber} joined FTC in {career.rookieYear}; FTCScout&apos;s digital match and OPR archive starts in the 2019–20 (Skystone) season.
             </div>
           )}
 
@@ -780,13 +780,13 @@ export const TeamLookupView: React.FC<TeamLookupViewProps> = ({
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs border-collapse">
                         <thead>
-                          <tr className="border-b border-[var(--border-hairline)] text-[11px] font-mono-num text-[var(--text-muted)]">
-                            <th className="py-2.5 px-4 text-left">Competition</th>
-                            <th className="py-2.5 px-3 text-left">Date</th>
-                            <th className="py-2.5 px-3 text-right">Rank</th>
-                            <th className="py-2.5 px-3 text-right">W-L-T</th>
-                            <th className="py-2.5 px-3 text-right">Event OPR</th>
-                            <th className="py-2.5 px-4 text-right">Action</th>
+                          <tr className="border-b border-[var(--border-hairline)] text-[11px] font-sans font-medium text-[var(--text-muted)]">
+                            <th className="py-2.5 px-4 text-left font-medium">Competition</th>
+                            <th className="py-2.5 px-3 text-left font-medium">Date</th>
+                            <th className="py-2.5 px-3 text-right font-medium">Rank</th>
+                            <th className="py-2.5 px-3 text-right font-medium">W-L-T</th>
+                            <th className="py-2.5 px-3 text-right font-medium">Event OPR</th>
+                            <th className="py-2.5 px-4 text-right font-medium">Action</th>
                           </tr>
                         </thead>
                         <tbody>

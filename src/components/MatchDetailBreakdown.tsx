@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, Info, NotePencil, X } from '@phosphor-icons/react';
 import { formatRobotStatusValue } from '../core/matchDetail';
+import { formatAllianceLabel } from '../utils/formatters';
 import type {
   AllianceMatchDetail,
   CanonicalMatch,
@@ -148,7 +149,7 @@ export const MatchDetailBreakdown: React.FC<MatchDetailBreakdownProps> = ({
   return (
     <div className="p-3 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[6px] space-y-2.5 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-num uppercase text-[var(--accent-orange)] font-semibold">
+        <div className="inline-flex items-center gap-1.5 text-xs font-sans text-[var(--accent-orange)] font-semibold">
           <Info size={13} weight="bold" />
           <span>{hasDetail ? 'FTCScout Detailed Breakdown' : 'Match Phase Breakdown'}</span>
         </div>
@@ -196,7 +197,7 @@ export const MatchDetailBreakdown: React.FC<MatchDetailBreakdownProps> = ({
           {robotBadges.map((rb) => {
             const label = rb.teamNum
               ? `#${rb.teamNum}`
-              : `${rb.side.toUpperCase()} R${rb.station}`;
+              : `${formatAllianceLabel(rb.side)} R${rb.station}`;
             const labelClass = `font-bold shrink-0 ${
               rb.side === 'red' ? 'text-[var(--red-ink)]' : 'text-[var(--blue-ink)]'
             }`;
@@ -234,7 +235,7 @@ export const MatchDetailBreakdown: React.FC<MatchDetailBreakdownProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px] font-mono-num">
           {redRpChips.length > 0 && (
             <div className="flex flex-wrap items-center gap-1">
-              <span className="text-[var(--red-ink)] font-semibold mr-1">RED RP:</span>
+              <span className="text-[var(--red-ink)] font-semibold mr-1">Red RP:</span>
               {redRpChips.map((c) => (
                 <span
                   key={`red-${c.label}`}
@@ -252,7 +253,7 @@ export const MatchDetailBreakdown: React.FC<MatchDetailBreakdownProps> = ({
           )}
           {blueRpChips.length > 0 && (
             <div className="flex flex-wrap items-center gap-1">
-              <span className="text-[var(--blue-ink)] font-semibold mr-1">BLUE RP:</span>
+              <span className="text-[var(--blue-ink)] font-semibold mr-1">Blue RP:</span>
               {blueRpChips.map((c) => (
                 <span
                   key={`blue-${c.label}`}
@@ -276,10 +277,10 @@ export const MatchDetailBreakdown: React.FC<MatchDetailBreakdownProps> = ({
         <div className="overflow-x-auto border border-[var(--border-hairline)] rounded-[6px]">
           <table className="w-full text-[11px] font-mono-num border-collapse">
             <thead>
-              <tr className="bg-[var(--bg-subtle)] text-[var(--text-muted)] border-b border-[var(--border-hairline)]">
-                <th className="py-1.5 px-2.5 text-left">Category</th>
-                <th className="py-1.5 px-2.5 text-right text-[var(--red-ink)]">Red</th>
-                <th className="py-1.5 px-2.5 text-right text-[var(--blue-ink)]">Blue</th>
+              <tr className="bg-[var(--bg-subtle)] text-[var(--text-muted)] border-b border-[var(--border-hairline)] font-sans font-medium">
+                <th className="py-1.5 px-2.5 text-left font-medium">Category</th>
+                <th className="py-1.5 px-2.5 text-right font-medium text-[var(--red-ink)]">Red</th>
+                <th className="py-1.5 px-2.5 text-right font-medium text-[var(--blue-ink)]">Blue</th>
               </tr>
             </thead>
             <tbody>
@@ -325,10 +326,10 @@ export const MatchDetailBreakdown: React.FC<MatchDetailBreakdownProps> = ({
       {/* Manual BIOBUZZ Observation Strip */}
       {observation && (
         <div className="p-2.5 bg-[var(--bg-subtle)] border border-[var(--accent-orange-border)]/60 rounded-[4px] space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-num">
-            <span className="inline-flex items-center gap-1 text-[var(--accent-orange)] font-semibold uppercase">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num">
+            <span className="inline-flex items-center gap-1 font-sans text-[var(--accent-orange)] font-semibold">
               <NotePencil size={11} weight="bold" />
-              Scouted BIOBUZZ Log
+              Scouted BioBuzz Log
             </span>
             <span className="text-[var(--text-secondary)]">
               Hive Tips: <strong className="text-[var(--red-ink)]">{observation.redHiveTips}</strong> /{' '}

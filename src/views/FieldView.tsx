@@ -14,6 +14,7 @@ import {
   type UpcomingTeamRelations,
 } from '../core/analytics';
 import { TeamHoverTooltip } from '../components/TeamHoverTooltip';
+import { capitalizeLabel, formatVendorLabel } from '../utils/formatters';
 import type {
   CanonicalTeam,
   PitNote,
@@ -190,9 +191,9 @@ export const FieldView: React.FC<FieldViewProps> = ({
 
         <div className="surface-card p-4">
           <div className="text-xs text-[var(--text-muted)]">Auto vs Median</div>
-          <div className="font-display font-bold text-2xl mt-1 font-mono-num">
+          <div className="font-display font-bold text-xl mt-1 font-mono-num">
             {ourTeam?.stats.autoOpr?.toFixed(1) ?? '—'}
-            <span className="text-xs font-normal text-[var(--text-muted)] ml-1.5">
+            <span className="text-[11px] font-normal text-[var(--text-muted)] ml-1.5">
               / {benchmarks.medianAutoOpr.toFixed(1)}
             </span>
           </div>
@@ -205,9 +206,9 @@ export const FieldView: React.FC<FieldViewProps> = ({
 
         <div className="surface-card p-4">
           <div className="text-xs text-[var(--text-muted)]">TeleOp vs Median</div>
-          <div className="font-display font-bold text-2xl mt-1 font-mono-num">
+          <div className="font-display font-bold text-xl mt-1 font-mono-num">
             {ourTeam?.stats.teleopOpr?.toFixed(1) ?? '—'}
-            <span className="text-xs font-normal text-[var(--text-muted)] ml-1.5">
+            <span className="text-[11px] font-normal text-[var(--text-muted)] ml-1.5">
               / {benchmarks.medianTeleopOpr.toFixed(1)}
             </span>
           </div>
@@ -220,9 +221,9 @@ export const FieldView: React.FC<FieldViewProps> = ({
 
         <div className="surface-card p-4">
           <div className="text-xs text-[var(--text-muted)]">Endgame vs Median</div>
-          <div className="font-display font-bold text-2xl mt-1 font-mono-num">
+          <div className="font-display font-bold text-xl mt-1 font-mono-num">
             {ourTeam?.stats.endgameOpr?.toFixed(1) ?? '—'}
-            <span className="text-xs font-normal text-[var(--text-muted)] ml-1.5">
+            <span className="text-[11px] font-normal text-[var(--text-muted)] ml-1.5">
               / {benchmarks.medianEndgameOpr.toFixed(1)}
             </span>
           </div>
@@ -340,43 +341,43 @@ export const FieldView: React.FC<FieldViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)] text-[11px] font-mono-num text-[var(--text-secondary)]">
+                <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)] text-[11px] font-sans font-medium text-[var(--text-muted)]">
                   <th
                     onClick={() => toggleSort('rank')}
-                    className="py-3 px-3.5 text-left cursor-pointer select-none hover:text-[var(--text-primary)]"
+                    className="py-3 px-3.5 text-left font-medium cursor-pointer select-none hover:text-[var(--text-primary)]"
                   >
                     Rk <SortIcon col="rank" />
                   </th>
                   <th
                     onClick={() => toggleSort('teamNumber')}
-                    className="py-3 px-3.5 text-left cursor-pointer select-none hover:text-[var(--text-primary)]"
+                    className="py-3 px-3.5 text-left font-medium cursor-pointer select-none hover:text-[var(--text-primary)]"
                   >
                     Team <SortIcon col="teamNumber" />
                   </th>
                   <th
                     onClick={() => toggleSort('avgRp')}
-                    className="py-3 px-3 text-right cursor-pointer select-none hover:text-[var(--text-primary)]"
+                    className="py-3 px-3 text-right font-medium cursor-pointer select-none hover:text-[var(--text-primary)]"
                   >
                     Avg RP <SortIcon col="avgRp" />
                   </th>
                   <th
                     onClick={() => toggleSort('totalOpr')}
-                    className="py-3 px-3.5 text-right cursor-pointer select-none hover:text-[var(--text-primary)]"
+                    className="py-3 px-3.5 text-right font-medium cursor-pointer select-none hover:text-[var(--text-primary)]"
                   >
                     Total OPR <SortIcon col="totalOpr" />
                   </th>
                   {playedMatchCount > 0 && (
                     <>
-                      <th className="py-3 px-3 text-center">W-L-T</th>
+                      <th className="py-3 px-3 text-center font-medium">W-L-T</th>
                       <th
                         onClick={() => toggleSort('matchOpr')}
-                        className="py-3 px-3 text-right cursor-pointer select-none hover:text-[var(--text-primary)]"
+                        className="py-3 px-3 text-right font-medium cursor-pointer select-none hover:text-[var(--text-primary)]"
                       >
                         Ev OPR <SortIcon col="matchOpr" />
                       </th>
                       <th
                         onClick={() => toggleSort('ccwm')}
-                        className="py-3 px-3 text-right cursor-pointer select-none hover:text-[var(--text-primary)]"
+                        className="py-3 px-3 text-right font-medium cursor-pointer select-none hover:text-[var(--text-primary)]"
                       >
                         CCWM <SortIcon col="ccwm" />
                       </th>
@@ -384,29 +385,29 @@ export const FieldView: React.FC<FieldViewProps> = ({
                   )}
                   <th
                     onClick={() => toggleSort('autoOpr')}
-                    className="py-3 px-3.5 text-right cursor-pointer select-none hover:text-[var(--text-primary)]"
+                    className="py-3 px-3.5 text-right font-medium cursor-pointer select-none hover:text-[var(--text-primary)]"
                   >
                     Auto <SortIcon col="autoOpr" />
                   </th>
                   <th
                     onClick={() => toggleSort('teleopOpr')}
-                    className="py-3 px-3.5 text-right cursor-pointer select-none hover:text-[var(--text-primary)]"
+                    className="py-3 px-3.5 text-right font-medium cursor-pointer select-none hover:text-[var(--text-primary)]"
                   >
                     TeleOp <SortIcon col="teleopOpr" />
                   </th>
                   <th
                     onClick={() => toggleSort('endgameOpr')}
-                    className="py-3 px-3.5 text-right cursor-pointer select-none hover:text-[var(--text-primary)]"
+                    className="py-3 px-3.5 text-right font-medium cursor-pointer select-none hover:text-[var(--text-primary)]"
                   >
                     Endgame <SortIcon col="endgameOpr" />
                   </th>
                   <th
                     onClick={() => toggleSort('priorCount')}
-                    className="py-3 px-3.5 text-center cursor-pointer select-none hover:text-[var(--text-primary)]"
+                    className="py-3 px-3.5 text-center font-medium cursor-pointer select-none hover:text-[var(--text-primary)]"
                   >
                     Prior <SortIcon col="priorCount" />
                   </th>
-                  <th className="py-3 px-3.5 text-left">Sources & Flags</th>
+                  <th className="py-3 px-3.5 text-left font-medium">Sources & Flags</th>
                 </tr>
               </thead>
               <tbody>
@@ -453,15 +454,15 @@ export const FieldView: React.FC<FieldViewProps> = ({
                               {team.name}
                             </span>
                             {isUs && (
-                              <span className="px-1.5 py-0.5 text-[10px] font-mono-num bg-[var(--accent-orange)] text-white rounded-[4px]">
-                                US
+                              <span className="px-1.5 py-0.5 text-[10px] font-sans font-semibold bg-[var(--accent-orange)] text-white rounded-[4px]">
+                                Us
                               </span>
                             )}
                             {!isUs &&
                               (upcomingRelations.opponents[team.teamNumber]
                                 ?.length ?? 0) > 0 && (
-                                <span className="px-1.5 py-0.5 text-[9px] font-mono-num font-bold bg-[var(--red-vibrant-fill)] text-[var(--red-vibrant-ink)] border border-[var(--red-vibrant-border)] rounded-[4px]">
-                                  OPP
+                                <span className="px-1.5 py-0.5 text-[10px] font-sans font-semibold bg-[var(--red-vibrant-fill)] text-[var(--red-vibrant-ink)] border border-[var(--red-vibrant-border)] rounded-[4px]">
+                                  Opp
                                 </span>
                               )}
                           </div>
@@ -474,7 +475,7 @@ export const FieldView: React.FC<FieldViewProps> = ({
                           if (val === null) return <span className="text-[var(--text-muted)]">—</span>;
                           return (
                             <div className="inline-flex flex-col items-end">
-                              <span className="font-bold text-[var(--text-primary)]">
+                              <span className="text-sm font-bold text-[var(--text-primary)]">
                                 {val.toFixed(2)}
                               </span>
                               {rp && rp.totalRp > 0 && (
@@ -486,9 +487,9 @@ export const FieldView: React.FC<FieldViewProps> = ({
                           );
                         })()}
                       </td>
-                      <td className="py-3 px-3.5 text-right font-mono-num font-bold">
+                      <td className="py-3 px-3.5 text-right font-mono-num">
                         <div className="inline-flex flex-col items-end gap-1">
-                          <span className="inline-flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1 text-sm font-extrabold text-[var(--text-primary)]">
                             {tot > 0 ? tot.toFixed(1) : '—'}
                             {team.matchAggregates?.recentTrend !== null &&
                               team.matchAggregates?.recentTrend !== undefined &&
@@ -561,9 +562,9 @@ export const FieldView: React.FC<FieldViewProps> = ({
                           {vendors.map((v) => (
                             <span
                               key={v}
-                              className="px-1.5 py-0.5 text-[10px] font-mono-num uppercase bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-[4px]"
+                              className="px-1.5 py-0.5 text-[10px] font-mono-num bg-[var(--bg-subtle)]/70 text-[var(--text-muted)] border border-transparent rounded-[4px]"
                             >
-                              {v}
+                              {formatVendorLabel(v)}
                             </span>
                           ))}
                           {a?.pitPriority === 'high' && (
@@ -726,7 +727,7 @@ export const FieldView: React.FC<FieldViewProps> = ({
                               : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--border-hairline)]'
                           }`}
                         >
-                          {a?.pitPriority} priority
+                          {capitalizeLabel(a?.pitPriority ?? '')} priority
                         </span>
                       </div>
 

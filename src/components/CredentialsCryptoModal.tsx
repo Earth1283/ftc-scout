@@ -12,6 +12,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type { VendorVault } from '../core/types';
+import { formatVendorLabel } from '../utils/formatters';
 import {
   applyDecryptedCredentials,
   countConfiguredCredentials,
@@ -239,9 +240,9 @@ export const CredentialsCryptoModal: React.FC<CredentialsCryptoModalProps> = ({
                   {secretSummary.vendors.map((v) => (
                     <span
                       key={v}
-                      className="px-2 py-0.5 text-[10px] font-mono-num uppercase bg-[var(--bg-surface)] text-[var(--ok-ink)] border border-[var(--ok-border)] rounded-[4px]"
+                      className="px-2 py-0.5 text-[10px] font-mono-num bg-[var(--bg-surface)] text-[var(--ok-ink)] border border-[var(--ok-border)] rounded-[4px]"
                     >
-                      {v}
+                      {formatVendorLabel(v)}
                     </span>
                   ))}
                 </div>

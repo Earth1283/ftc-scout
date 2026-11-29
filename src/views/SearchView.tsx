@@ -209,30 +209,32 @@ export const SearchView: React.FC<SearchViewProps> = ({
       >
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono-num font-bold text-xs px-2 py-0.5 bg-[var(--bg-hover)] border border-[var(--border-strong)] rounded-[4px]">
+            <span className="font-mono-num font-semibold text-xs px-2 py-0.5 bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-[4px]">
               {ev.code}
             </span>
-            <span className="font-semibold text-sm truncate">{ev.name}</span>
-            {ev.type && (
-              <span className="px-2 py-0.5 text-[11px] font-mono-num bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-[4px]">
-                {ev.type}
+            <span className="font-bold text-[15px] text-[var(--text-primary)] truncate">
+              {ev.name}
+            </span>
+            {ev.ongoing || ev.hasMatches ? (
+              <span
+                className={`px-2 py-0.5 text-[11px] font-mono-num rounded-[4px] border ${
+                  ev.ongoing
+                    ? 'bg-[var(--ok-fill)] text-[var(--ok-ink)] border-[var(--ok-border)]'
+                    : 'bg-[var(--blue-fill)] text-[var(--blue-ink)] border-[var(--blue-border)]'
+                }`}
+              >
+                {statusLabel}
+              </span>
+            ) : (
+              <span className="text-[11px] font-mono-num text-[var(--text-muted)]">
+                {statusLabel}
               </span>
             )}
-            <span
-              className={`px-2 py-0.5 text-[11px] font-mono-num rounded-[4px] border ${
-                ev.ongoing
-                  ? 'bg-[var(--ok-fill)] text-[var(--ok-ink)] border-[var(--ok-border)]'
-                  : ev.hasMatches
-                    ? 'bg-[var(--blue-fill)] text-[var(--blue-ink)] border-[var(--blue-border)]'
-                    : 'bg-[var(--bg-subtle)] text-[var(--text-muted)] border-[var(--border-hairline)]'
-              }`}
-            >
-              {statusLabel}
-            </span>
           </div>
           <div className="text-xs text-[var(--text-muted)] mt-1 font-mono-num">
             {ev.start ? ev.start.slice(0, 10) : 'TBD'}
             {ev.end && ev.end !== ev.start ? ` → ${ev.end.slice(0, 10)}` : ''}
+            {ev.type ? ` · ${ev.type}` : ''}
             {loc ? ` · ${loc}` : ''}
           </div>
         </div>

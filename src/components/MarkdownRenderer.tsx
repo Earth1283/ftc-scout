@@ -122,16 +122,16 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           2: 'text-[13px] font-display font-bold pb-1 border-b border-[var(--border-hairline)] mt-2.5 first:mt-0',
           3: 'text-xs font-display font-bold text-[var(--accent-orange)] mt-2 first:mt-0',
           4: 'text-xs font-semibold mt-1.5 first:mt-0',
-          5: 'text-[11px] font-semibold uppercase tracking-wide text-[var(--text-secondary)] mt-1.5 first:mt-0',
-          6: 'text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)] mt-1.5 first:mt-0',
+          5: 'text-[11px] font-semibold text-[var(--text-secondary)] mt-1.5 first:mt-0',
+          6: 'text-[11px] font-semibold text-[var(--text-muted)] mt-1.5 first:mt-0',
         }
       : {
           1: 'text-base font-display font-bold pb-1 border-b border-[var(--border-hairline)] mt-3 first:mt-0',
           2: 'text-[15px] font-display font-bold pb-1 border-b border-[var(--border-hairline)] mt-3 first:mt-0',
           3: 'text-sm font-display font-bold text-[var(--accent-orange)] mt-2.5 first:mt-0',
           4: 'text-sm font-semibold mt-2 first:mt-0',
-          5: 'text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] mt-2 first:mt-0',
-          6: 'text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)] mt-2 first:mt-0',
+          5: 'text-xs font-semibold text-[var(--text-secondary)] mt-2 first:mt-0',
+          6: 'text-xs font-semibold text-[var(--text-muted)] mt-2 first:mt-0',
         };
 
     const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
@@ -174,7 +174,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
               className="rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] overflow-hidden"
             >
               {block.lang && (
-                <div className="px-2.5 py-1 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[10px] font-mono-num uppercase text-[var(--text-muted)]">
+                <div className="px-2.5 py-1 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[10px] font-mono-num text-[var(--text-muted)]">
                   {block.lang}
                 </div>
               )}

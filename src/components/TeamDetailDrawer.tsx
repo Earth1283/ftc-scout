@@ -33,6 +33,7 @@ import {
 } from '../vendors/data/ftcscout';
 import { getYoutubeFallbackLink } from '../vendors/media/youtube';
 import { getTeamMatchLeaveParkSummary } from '../core/matchDetail';
+import { capitalizeLabel, formatVendorLabel } from '../utils/formatters';
 import { MatchDetailBreakdown } from './MatchDetailBreakdown';
 
 const CAREER_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
@@ -263,23 +264,19 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
                   Our Team
                 </span>
               )}
-              {effectiveRookieYear !== null && (
-                <span className="px-2 py-0.5 text-[11px] font-mono-num bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[4px]">
-                  Joined {effectiveRookieYear}
-                </span>
-              )}
               {team.stats.eventRank !== null && (
                 <span className="px-2 py-0.5 text-[11px] font-mono-num bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-[4px]">
                   Rank #{team.stats.eventRank}
                 </span>
               )}
             </div>
-            <h2 className="text-base font-semibold text-[var(--text-primary)] mt-1.5">
+            <h2 className="text-lg font-bold text-[var(--text-primary)] mt-1.5">
               {career?.name || team.name}
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
               {career?.location || team.location || 'Location unavailable'}
               {career?.schoolName ? ` · ${career.schoolName}` : ''}
+              {effectiveRookieYear !== null ? ` · Joined ${effectiveRookieYear}` : ''}
               {team.stats.matchesPlayed > 0
                 ? ` · ${team.stats.wins}-${team.stats.losses}-${team.stats.ties}`
                 : ''}
@@ -299,7 +296,7 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
           {/* Multi-Season Career History */}
           <section className="surface-card-strong p-4 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                 <ClockCounterClockwise size={15} weight="bold" className="text-[var(--accent-orange)]" />
                 FTC Career & Season History
               </h3>
@@ -362,7 +359,7 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
 
             {effectiveRookieYear !== null && effectiveRookieYear < 2019 && (
               <div className="text-xs font-mono-num text-[var(--text-muted)]">
-                Joined in {effectiveRookieYear} — FTCScout digital match/OPR archive begins in 2019 (SKYSTONE).
+                Joined in {effectiveRookieYear} — FTCScout digital match/OPR archive begins in 2019 (Skystone).
               </div>
             )}
 
@@ -390,7 +387,7 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
               <div className="space-y-2">
                 {career.seasons.map((sr) => {
                   const isExp = Boolean(expandedSeasons[sr.season]);
-                  const gameName = FTC_SEASON_NAMES[sr.season] ?? 'FTC SEASON';
+                  const gameName = FTC_SEASON_NAMES[sr.season] ?? 'FTC Season';
                   const tot = sr.totalOpr ?? 0;
                   const autoW = Math.min(100, ((sr.autoOpr ?? 0) / peakCareerOpr) * 100);
                   const teleW = Math.min(100, ((sr.teleopOpr ?? 0) / peakCareerOpr) * 100);
@@ -541,7 +538,7 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
                   {c.message}{' '}
                   <span className="font-mono-num">
                     ({Object.entries(c.values)
-                      .map(([k, v]) => `${k.toUpperCase()}: ${v}`)
+                      .map(([k, v]) => `${formatVendorLabel(k)}: ${v}`)
                       .join(' · ')})
                   </span>
                 </div>
@@ -552,7 +549,7 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
           {/* Head-to-Head vs Our Team */}
           <section className="surface-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-[var(--text-primary)]">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 Phase Breakdown {!isUs && ourTeam ? `vs Our Team (#${ourTeam.teamNumber})` : ''}
               </h3>
               <span className="text-xs font-mono-num text-[var(--text-muted)]">
@@ -642,7 +639,7 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
             return (
               <section className="surface-card p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-semibold text-[var(--text-primary)]">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     Competition Match Aggregates, RP &amp; Log
                   </h3>
                   <span className="text-xs font-mono-num text-[var(--text-muted)]">
@@ -652,9 +649,9 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
 
                 {rp && (rp.qualMatchesPlayed > 0 || rp.scoutedQualCount > 0 || rp.officialRankingScore !== null) && (
                   <div className="p-2.5 bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-[6px] space-y-1.5 font-mono-num text-xs">
-                    <div className="flex items-center justify-between text-[10px] uppercase text-[var(--text-muted)]">
-                      <span>BIOBUZZ Ranking Points (RP)</span>
-                      <span>
+                    <div className="flex items-center justify-between text-[11px] font-sans text-[var(--text-secondary)]">
+                      <span>BioBuzz Ranking Points (RP)</span>
+                      <span className="font-mono-num">
                         Total {rp.totalRp} RP · Avg {avgRpVal !== null ? avgRpVal.toFixed(2) : '—'}
                       </span>
                     </div>
@@ -817,7 +814,7 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
                                       onRed ? 'text-[var(--red-ink)]' : 'text-[var(--blue-ink)]'
                                     }
                                   >
-                                    {onRed ? 'RED' : 'BLU'}
+                                    {onRed ? 'Red' : 'Blue'}
                                   </span>
                                   {partner ? ` + #${partner}` : ''}
                                 </td>
@@ -894,7 +891,7 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
             <form onSubmit={handleSave} className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xs font-semibold text-[var(--text-primary)]">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     Pit Scouting Log
                   </h3>
                   <span
@@ -1041,7 +1038,7 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
 
             {pitDbOnline && (revisionsLoading || revisions.length > 0) && (
               <div className="pt-3 border-t border-[var(--border-hairline)] space-y-2">
-                <div className="text-[11px] font-mono-num uppercase text-[var(--text-muted)]">
+                <div className="text-xs font-sans font-medium text-[var(--text-secondary)]">
                   Teammate Observation History ({revisions.length})
                 </div>
                 {revisionsLoading && revisions.length === 0 ? (
@@ -1083,7 +1080,7 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
           {/* Media & Reveals */}
           <section className="surface-card p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                 <FilmStrip size={14} weight="bold" />
                 Robot Media & Reveals
               </h3>
@@ -1112,8 +1109,8 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
                   >
                     <div className="min-w-0">
                       <div className="text-xs font-medium truncate">{m.title}</div>
-                      <div className="text-[11px] font-mono-num uppercase text-[var(--text-muted)]">
-                        {m.source} · {m.type}
+                      <div className="text-[11px] font-mono-num text-[var(--text-muted)]">
+                        {formatVendorLabel(m.source)} · {capitalizeLabel(m.type)}
                       </div>
                     </div>
                     <ArrowSquareOut size={14} className="shrink-0 text-[var(--text-muted)]" />
@@ -1125,7 +1122,7 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
 
           {/* Multi-Vendor Provenance Inspector */}
           <section className="surface-card p-4 space-y-2.5">
-            <h3 className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
               <Database size={14} weight="bold" />
               Multi-Vendor Provenance Inspector
             </h3>
@@ -1139,8 +1136,8 @@ export const TeamDetailDrawer: React.FC<TeamDetailDrawerProps> = ({
                     className="p-2.5 border border-[var(--border-hairline)] bg-[var(--bg-subtle)] rounded-[6px] text-xs flex flex-wrap items-center justify-between gap-2"
                   >
                     <div>
-                      <span className="px-2 py-0.5 font-mono-num uppercase text-[10px] font-semibold bg-[var(--bg-hover)] border border-[var(--border-strong)] rounded-[4px] mr-2">
-                        {v}
+                      <span className="px-2 py-0.5 font-mono-num text-[11px] font-medium bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-[4px] mr-2">
+                        {formatVendorLabel(v)}
                       </span>
                       <span className="text-[var(--text-muted)] font-mono-num text-[11px]">
                         {new Date(slice.fetchedAt).toLocaleTimeString()}

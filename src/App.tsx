@@ -14,6 +14,7 @@ import {
 import { dedupeCanonicalMatches } from './core/reconciler';
 import type {
   AiBrief,
+  AutoRefreshIntervalMinutes,
   CanonicalTeam,
   MatchScoutingObservation,
   PicklistStatus,
@@ -56,6 +57,13 @@ import {
   syncSharedPitNotes,
 } from './storage/pitNotesSync';
 import { Layout, type WorkspaceTab } from './components/Layout';
+import {
+  deriveSnapshotRefreshTarget,
+  getAutoRefreshPauseReason,
+  isDemoSnapshot,
+  normalizeAutoRefreshMinutes,
+  useAutoRefresh,
+} from './utils/autoRefresh';
 import { MatchDetailModal } from './components/MatchDetailModal';
 import { TeamDetailDrawer } from './components/TeamDetailDrawer';
 import { AskDataView } from './views/AskDataView';
@@ -202,7 +210,13 @@ export function App() {
       maxTeams?: number | null;
       ourTeamNumber?: number;
     },
+    options?: {
+      bypassCache?: boolean;
+      isAuto?: boolean;
+    },
   ) => {
+    if (options?.isAuto && abortRef.current !== null) return;
+
     const targetScope = overrideTarget?.scope ?? vault.scanScope;
     const targetSeason = overrideTarget?.season ?? vault.season;
     const targetEventCode = (overrideTarget?.eventCode ?? vault.eventCode).trim();
@@ -255,7 +269,7 @@ export function App() {
         vault,
         existingSnapshot: existing,
         customPayload,
-        bypassCache: mode === 'live-refresh',
+        bypassCache: options?.bypassCache ?? mode === 'live-refresh',
         signal: controller.signal,
         onProgress: (ev) => {
           if (abortRef.current === controller) setBatchProgress(ev);
@@ -270,6 +284,7 @@ export function App() {
       if (mode === 'full') setActiveTab('field');
     } catch (err) {
       if (
+        !options?.isAuto &&
         abortRef.current === controller &&
         !(err instanceof DOMException && err.name === 'AbortError')
       ) {
@@ -341,6 +356,41 @@ export function App() {
   // Sync shared pit notes & match observations whenever snapshot changes or DB reconnects
   const snapshotRef = React.useRef<ScoutSnapshot | null>(null);
   snapshotRef.current = snapshot;
+
+  const autoRefreshMinutes = normalizeAutoRefreshMinutes(
+    vault.autoRefreshMinutes,
+  );
+  const autoRefreshPauseReason = getAutoRefreshPauseReason({
+    snapshot,
+    isOnline,
+    autoRefreshMinutes,
+  });
+
+  const handleAutoRefresh = () => {
+    const current = snapshotRef.current;
+    if (
+      !current ||
+      abortRef.current !== null ||
+      !isOnline ||
+      isDemoSnapshot(current)
+    ) {
+      return;
+    }
+    const target = deriveSnapshotRefreshTarget(current);
+    void executeBatch('live-refresh', target, {
+      // Reuse cached team season history & media on periodic event/region polls to preserve quota
+      bypassCache: target.scope === 'team-list',
+      isAuto: true,
+    });
+  };
+
+  const { nextAutoRefreshAt } = useAutoRefresh({
+    intervalMinutes: autoRefreshMinutes,
+    enabled: autoRefreshPauseReason === null,
+    isRunning: isBatchRunning,
+    resetKey: snapshot?.id ?? 'none',
+    onRefresh: handleAutoRefresh,
+  });
 
   React.useEffect(() => {
     if (!snapshot || !pitDbOnline || !isOnline) return;
@@ -716,10 +766,10 @@ export function App() {
   const targetLabel =
     vault.scanScope === 'region'
       ? vault.targetRegion === 'All'
-        ? 'GLOBAL ALL'
-        : `REGION: ${vault.targetRegion}`
+        ? 'All Regions'
+        : `Region: ${vault.targetRegion}`
       : vault.scanScope === 'team-list'
-        ? `LIST (${parseTeamNumberList(vault.customTeamList).length})`
+        ? `List (${parseTeamNumberList(vault.customTeamList).length})`
         : vault.eventCode;
 
   const canRunBatch =
@@ -758,6 +808,12 @@ export function App() {
       }}
       onRunBatch={() => executeBatch('full')}
       onLiveRefresh={() => executeBatch('live-refresh')}
+      autoRefreshMinutes={autoRefreshMinutes}
+      autoRefreshPauseReason={autoRefreshPauseReason}
+      nextAutoRefreshAt={nextAutoRefreshAt}
+      onChangeAutoRefreshMinutes={(minutes: AutoRefreshIntervalMinutes) =>
+        handleUpdateVault({ ...vault, autoRefreshMinutes: minutes })
+      }
       onExportBundle={handleExportBundle}
       onImportBundle={handleImportBundle}
     >

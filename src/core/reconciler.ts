@@ -1,4 +1,5 @@
 import { computeEventMatchAggregates, computeTeamRpTracking } from './matchOpr';
+import { formatVendorLabel } from '../utils/formatters';
 import type {
   CanonicalMatch,
   CanonicalTeam,
@@ -450,7 +451,7 @@ function reconcileMatches(payloads: VendorEventPayload[]): CanonicalMatch[] {
           id: `match-score-${matchKey}`,
           field: 'matchScores',
           severity: 'warning',
-          message: `Score mismatch across vendors for ${label}; using ${scoredEntries[0].vendor.toUpperCase()} precedence.`,
+          message: `Score mismatch across vendors for ${label}; using ${formatVendorLabel(scoredEntries[0].vendor)} precedence.`,
           values: Object.fromEntries(
             scoredEntries.map((se) => [
               se.vendor,

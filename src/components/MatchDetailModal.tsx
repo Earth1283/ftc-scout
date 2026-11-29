@@ -5,6 +5,7 @@ import type {
   CanonicalTeam,
   MatchScoutingObservation,
 } from '../core/types';
+import { formatVendorLabel } from '../utils/formatters';
 import { MatchDetailBreakdown } from './MatchDetailBreakdown';
 
 interface MatchDetailModalProps {
@@ -87,9 +88,9 @@ export const MatchDetailModal: React.FC<MatchDetailModalProps> = ({
             {match.sources.map((src) => (
               <span
                 key={src}
-                className="px-1.5 py-0.5 text-[10px] font-mono-num uppercase bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-[4px]"
+                className="px-1.5 py-0.5 text-[10px] font-mono-num bg-[var(--bg-surface)]/70 text-[var(--text-muted)] border border-transparent rounded-[4px]"
               >
-                {src}
+                {formatVendorLabel(src)}
               </span>
             ))}
             {match.conflicts.length > 0 && (
@@ -125,11 +126,19 @@ export const MatchDetailModal: React.FC<MatchDetailModalProps> = ({
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono-num font-bold uppercase text-[var(--red-ink)] inline-flex items-center gap-1.5">
+                <span className="text-xs font-sans font-semibold text-[var(--red-ink)] inline-flex items-center gap-1.5">
                   Red Alliance
                   {redWon && <Trophy size={13} weight="fill" />}
                 </span>
-                <span className="font-display font-extrabold text-2xl font-mono-num text-[var(--red-ink)]">
+                <span
+                  className={`font-display font-mono-num text-[var(--red-ink)] ${
+                    match.played && s
+                      ? redWon
+                        ? 'text-3xl font-extrabold'
+                        : 'text-2xl font-bold opacity-75'
+                      : 'text-2xl font-bold'
+                  }`}
+                >
                   {match.played && s ? s.redTotal : '—'}
                 </span>
               </div>
@@ -164,11 +173,19 @@ export const MatchDetailModal: React.FC<MatchDetailModalProps> = ({
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono-num font-bold uppercase text-[var(--blue-ink)] inline-flex items-center gap-1.5">
+                <span className="text-xs font-sans font-semibold text-[var(--blue-ink)] inline-flex items-center gap-1.5">
                   Blue Alliance
                   {blueWon && <Trophy size={13} weight="fill" />}
                 </span>
-                <span className="font-display font-extrabold text-2xl font-mono-num text-[var(--blue-ink)]">
+                <span
+                  className={`font-display font-mono-num text-[var(--blue-ink)] ${
+                    match.played && s
+                      ? blueWon
+                        ? 'text-3xl font-extrabold'
+                        : 'text-2xl font-bold opacity-75'
+                      : 'text-2xl font-bold'
+                  }`}
+                >
                   {match.played && s ? s.blueTotal : '—'}
                 </span>
               </div>

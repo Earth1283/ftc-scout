@@ -49,6 +49,7 @@ import {
 } from '../vendors/llm/providers';
 import { testYoutubeConnection } from '../vendors/media/youtube';
 import { CredentialsCryptoModal } from '../components/CredentialsCryptoModal';
+import { formatVendorLabel } from '../utils/formatters';
 
 interface SetupViewProps {
   vault: VendorVault;
@@ -269,8 +270,10 @@ export const SetupView: React.FC<SetupViewProps> = ({
     return (
       <div
         key={id}
-        className={`surface-card p-5 flex flex-col justify-between gap-4 ${
-          cfg.enabled ? 'border-[var(--border-strong)]' : 'opacity-80'
+        className={`surface-card p-5 flex flex-col justify-between gap-4 transition-opacity ${
+          cfg.enabled
+            ? 'border-[var(--border-strong)] border-l-2 border-l-[var(--accent-orange)]'
+            : 'opacity-55 hover:opacity-85'
         }`}
       >
         <div className="space-y-3">
@@ -318,7 +321,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                 className="accent-[var(--accent-orange)] w-4 h-4"
               />
               <span className={cfg.enabled ? 'text-[var(--ok-ink)]' : 'text-[var(--text-muted)]'}>
-                {cfg.enabled ? 'ON' : 'OFF'}
+                {cfg.enabled ? 'On' : 'Off'}
               </span>
             </label>
           </div>
@@ -853,7 +856,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                 }`}
               />
               {backendProxyOnline
-                ? 'Backend Proxy: ONLINE (/api/proxy)'
+                ? 'Backend Proxy: Online (/api/proxy)'
                 : 'Static Mode (No Backend Detected)'}
             </span>
             <span className="text-xs text-[var(--text-secondary)]">
@@ -913,7 +916,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       className="p-2.5 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[6px] space-y-1.5"
                     >
                       <div className="flex justify-between text-[11px]">
-                        <span className="uppercase font-semibold">{vid}</span>
+                        <span className="font-semibold">{formatVendorLabel(vid)}</span>
                         <span
                           className={
                             vp.status === 'error'

@@ -1484,14 +1484,14 @@ export async function fetchFtcScoutTeamHistory(
 }
 
 export const FTC_SEASON_NAMES: Record<number, string> = {
-  2019: 'SKYSTONE',
-  2020: 'ULTIMATE GOAL',
-  2021: 'FREIGHT FRENZY',
-  2022: 'POWERPLAY',
-  2023: 'CENTERSTAGE',
-  2024: 'INTO THE DEEP',
-  2025: 'DECODE',
-  2026: 'BIOBUZZ',
+  2019: 'Skystone',
+  2020: 'Ultimate Goal',
+  2021: 'Freight Frenzy',
+  2022: 'PowerPlay',
+  2023: 'CenterStage',
+  2024: 'Into the Deep',
+  2025: 'Decode',
+  2026: 'BioBuzz',
 };
 
 interface GqlCareerProfileResp {

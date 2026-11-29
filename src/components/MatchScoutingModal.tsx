@@ -14,6 +14,7 @@ import type {
   MatchScoutingObservation,
   TeamMatchScoutingEntry,
 } from '../core/types';
+import { formatAllianceLabel } from '../utils/formatters';
 
 function emptyRobotEntry(
   teamNumber: number,
@@ -147,7 +148,7 @@ const Stepper: React.FC<{
       >
         <Minus size={12} weight="bold" />
       </button>
-      <span className="w-7 text-center font-mono-num font-bold text-sm">
+      <span className="w-7 text-center font-mono-num font-extrabold text-base">
         {value}
       </span>
       <button
@@ -312,7 +313,7 @@ export const MatchScoutingModal: React.FC<MatchScoutingModalProps> = ({
                 id="match-scouting-modal-title"
                 className="font-display font-extrabold text-lg"
               >
-                {match.label} · BIOBUZZ Granular Scouting
+                {match.label} · BioBuzz Granular Scouting
               </h2>
               <span
                 className={`px-2 py-0.5 text-[10px] font-mono-num rounded-[4px] border ${
@@ -373,7 +374,7 @@ export const MatchScoutingModal: React.FC<MatchScoutingModalProps> = ({
                   : 'bg-[var(--red-fill)]/70 text-[var(--red-ink)] border-[var(--red-border)]/60 hover:brightness-110'
               }`}
             >
-              RED #{num} {num === ourTeamNumber ? '(US)' : ''}
+              Red #{num}{num === ourTeamNumber ? ' · Us' : ''}
             </button>
           ))}
 
@@ -388,7 +389,7 @@ export const MatchScoutingModal: React.FC<MatchScoutingModalProps> = ({
                   : 'bg-[var(--blue-fill)]/70 text-[var(--blue-ink)] border-[var(--blue-border)]/60 hover:brightness-110'
               }`}
             >
-              BLUE #{num} {num === ourTeamNumber ? '(US)' : ''}
+              Blue #{num}{num === ourTeamNumber ? ' · Us' : ''}
             </button>
           ))}
         </div>
@@ -399,9 +400,9 @@ export const MatchScoutingModal: React.FC<MatchScoutingModalProps> = ({
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="font-mono-num text-[var(--text-secondary)]">
-                  Estimated BIOBUZZ Score:{' '}
-                  <strong className="text-[var(--red-ink)]">RED {redEst}</strong> vs{' '}
-                  <strong className="text-[var(--blue-ink)]">BLUE {blueEst}</strong>
+                  Estimated BioBuzz Score:{' '}
+                  <strong className="text-[var(--red-ink)]">Red {redEst}</strong> vs{' '}
+                  <strong className="text-[var(--blue-ink)]">Blue {blueEst}</strong>
                 </div>
                 <button
                   type="button"
@@ -417,10 +418,10 @@ export const MatchScoutingModal: React.FC<MatchScoutingModalProps> = ({
                 {/* Red Alliance Panel */}
                 <div className="p-4 bg-[var(--red-fill)] border border-[var(--red-border)] rounded-[8px] space-y-2.5">
                   <div className="flex items-center justify-between border-b border-[var(--red-border)] pb-2">
-                    <span className="font-mono-num font-bold text-xs text-[var(--red-ink)]">
-                      RED ALLIANCE ({match.red.map((n) => `#${n}`).join(' + ')})
+                    <span className="font-sans font-semibold text-xs text-[var(--red-ink)]">
+                      Red Alliance ({match.red.map((n) => `#${n}`).join(' + ')})
                     </span>
-                    <span className="font-mono-num text-xs font-bold text-[var(--red-ink)]">
+                    <span className="font-mono-num text-sm font-extrabold text-[var(--red-ink)]">
                       ~{redEst} pts
                     </span>
                   </div>
@@ -461,7 +462,7 @@ export const MatchScoutingModal: React.FC<MatchScoutingModalProps> = ({
                   />
 
                   <div className="pt-2 border-t border-[var(--red-border)] space-y-1.5">
-                    <div className="text-[11px] font-mono-num uppercase text-[var(--red-ink)] flex items-center gap-1">
+                    <div className="text-xs font-sans font-semibold text-[var(--red-ink)] flex items-center gap-1">
                       <Trophy size={12} weight="fill" />
                       Red Ranking Points (Bonus RP)
                     </div>
@@ -512,10 +513,10 @@ export const MatchScoutingModal: React.FC<MatchScoutingModalProps> = ({
                 {/* Blue Alliance Panel */}
                 <div className="p-4 bg-[var(--blue-fill)] border border-[var(--blue-border)] rounded-[8px] space-y-2.5">
                   <div className="flex items-center justify-between border-b border-[var(--blue-border)] pb-2">
-                    <span className="font-mono-num font-bold text-xs text-[var(--blue-ink)]">
-                      BLUE ALLIANCE ({match.blue.map((n) => `#${n}`).join(' + ')})
+                    <span className="font-sans font-semibold text-xs text-[var(--blue-ink)]">
+                      Blue Alliance ({match.blue.map((n) => `#${n}`).join(' + ')})
                     </span>
-                    <span className="font-mono-num text-xs font-bold text-[var(--blue-ink)]">
+                    <span className="font-mono-num text-sm font-extrabold text-[var(--blue-ink)]">
                       ~{blueEst} pts
                     </span>
                   </div>
@@ -558,7 +559,7 @@ export const MatchScoutingModal: React.FC<MatchScoutingModalProps> = ({
                   />
 
                   <div className="pt-2 border-t border-[var(--blue-border)] space-y-1.5">
-                    <div className="text-[11px] font-mono-num uppercase text-[var(--blue-ink)] flex items-center gap-1">
+                    <div className="text-xs font-sans font-semibold text-[var(--blue-ink)] flex items-center gap-1">
                       <Trophy size={12} weight="fill" />
                       Blue Ranking Points (Bonus RP)
                     </div>
@@ -634,7 +635,7 @@ export const MatchScoutingModal: React.FC<MatchScoutingModalProps> = ({
                           : 'bg-[var(--blue-fill)] text-[var(--blue-ink)] border-[var(--blue-border)]'
                       }`}
                     >
-                      {activeRobot.alliance.toUpperCase()}
+                      {formatAllianceLabel(activeRobot.alliance)}
                     </span>
                     <span className="font-mono-num font-bold text-base">
                       #{activeRobot.teamNumber}
@@ -661,7 +662,7 @@ export const MatchScoutingModal: React.FC<MatchScoutingModalProps> = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-3.5 bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-[8px] space-y-2.5">
-                    <div className="text-[11px] font-mono-num uppercase text-[var(--text-muted)]">
+                    <div className="text-xs font-sans font-semibold text-[var(--text-secondary)]">
                       Autonomous (30s)
                     </div>
                     <div className="flex flex-wrap gap-4 text-xs">
@@ -703,7 +704,7 @@ export const MatchScoutingModal: React.FC<MatchScoutingModalProps> = ({
                       }
                     />
                     <div className="pt-2 border-t border-[var(--border-hairline)] space-y-2">
-                      <div className="text-[11px] font-mono-num uppercase text-[var(--text-muted)]">
+                      <div className="text-xs font-sans font-semibold text-[var(--text-secondary)]">
                         TeleOp &amp; Final 60s
                       </div>
                       <Stepper
@@ -760,7 +761,7 @@ export const MatchScoutingModal: React.FC<MatchScoutingModalProps> = ({
                   </div>
 
                   <div className="p-3.5 bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-[8px] space-y-3">
-                    <div className="text-[11px] font-mono-num uppercase text-[var(--text-muted)]">
+                    <div className="text-xs font-sans font-semibold text-[var(--text-secondary)]">
                       Robot Performance &amp; Discipline
                     </div>
 

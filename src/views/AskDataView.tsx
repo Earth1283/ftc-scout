@@ -24,6 +24,7 @@ import {
   getWeakestPhaseForTeam,
   isLlmReadyForQa,
 } from '../vendors/llm/dataQa';
+import { formatVendorLabel } from '../utils/formatters';
 
 interface AskDataViewProps {
   snapshot: ScoutSnapshot;
@@ -182,7 +183,7 @@ export const AskDataView: React.FC<AskDataViewProps> = ({
             >
               <Sparkle size={12} weight="fill" />
               {llmReady && !forceLocal
-                ? `AI: ${vault.activeLlmVendor.toUpperCase()}`
+                ? `AI: ${formatVendorLabel(vault.activeLlmVendor)}`
                 : 'Instant Local Analyst'}
             </span>
 
@@ -272,7 +273,7 @@ export const AskDataView: React.FC<AskDataViewProps> = ({
                       {msg.role === 'user'
                         ? `Team #${snapshot.ourTeamNumber}`
                         : msg.engine === 'llm'
-                          ? `${msg.vendor?.toUpperCase()} · ${msg.model}`
+                          ? `${msg.vendor ? formatVendorLabel(msg.vendor) : 'AI'} · ${msg.model}`
                           : 'Local Telemetry Analyst'}
                     </span>
 
@@ -369,7 +370,7 @@ export const AskDataView: React.FC<AskDataViewProps> = ({
       {/* Grounded Context Rail */}
       <aside className="lg:col-span-4 space-y-4">
         <div className="surface-card p-4 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
             <Database size={15} weight="bold" className="text-[var(--accent-orange)]" />
             <span>Grounded Snapshot Context</span>
           </div>
@@ -380,21 +381,21 @@ export const AskDataView: React.FC<AskDataViewProps> = ({
             <div className="grid grid-cols-2 gap-2 pt-1 font-mono-num">
               <div className="p-2 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
                 <div className="text-[10px] text-[var(--text-muted)]">Teams</div>
-                <div className="text-base font-bold">{snapshot.teams.length}</div>
+                <div className="text-sm font-bold">{snapshot.teams.length}</div>
               </div>
               <div className="p-2 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
                 <div className="text-[10px] text-[var(--text-muted)]">Matches</div>
-                <div className="text-base font-bold">{snapshot.matches.length}</div>
+                <div className="text-sm font-bold">{snapshot.matches.length}</div>
               </div>
               <div className="p-2 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
                 <div className="text-[10px] text-[var(--text-muted)]">Pit High</div>
-                <div className="text-base font-bold text-[var(--warn-ink)]">
+                <div className="text-sm font-bold text-[var(--warn-ink)]">
                   {pitHighCount}
                 </div>
               </div>
               <div className="p-2 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
                 <div className="text-[10px] text-[var(--text-muted)]">Conflicts</div>
-                <div className="text-base font-bold text-[var(--red-ink)]">
+                <div className="text-sm font-bold text-[var(--red-ink)]">
                   {conflictCount}
                 </div>
               </div>
@@ -403,14 +404,14 @@ export const AskDataView: React.FC<AskDataViewProps> = ({
         </div>
 
         <div className="surface-card p-4 space-y-2.5">
-          <div className="text-xs font-semibold text-[var(--text-primary)]">
+          <div className="text-xs font-medium text-[var(--text-secondary)]">
             Our Team Baseline (#{snapshot.ourTeamNumber})
           </div>
           {ourTeam ? (
             <div className="space-y-2 text-xs">
               <div className="font-mono-num flex items-baseline justify-between">
                 <span className="text-[var(--text-secondary)]">{ourTeam.name}</span>
-                <span className="font-bold text-base text-[var(--accent-orange)]">
+                <span className="font-bold text-sm text-[var(--accent-orange)]">
                   {effectiveTotalOpr(ourTeam).toFixed(1)} OPR
                 </span>
               </div>
@@ -449,7 +450,7 @@ export const AskDataView: React.FC<AskDataViewProps> = ({
 
         {topPartners.length > 0 && (
           <div className="surface-card p-4 space-y-2.5">
-            <div className="text-xs font-semibold text-[var(--text-primary)]">
+            <div className="text-xs font-medium text-[var(--text-secondary)]">
               Top Complementarity Fits
             </div>
             <div className="space-y-1.5">
@@ -477,7 +478,7 @@ export const AskDataView: React.FC<AskDataViewProps> = ({
 
         {nextMatch && (
           <div className="surface-card p-4 space-y-2">
-            <div className="text-xs font-semibold text-[var(--text-primary)]">
+            <div className="text-xs font-medium text-[var(--text-secondary)]">
               Next Featured Match
             </div>
             <div className="text-xs flex items-center justify-between font-mono-num">
@@ -530,7 +531,7 @@ export const AskDataView: React.FC<AskDataViewProps> = ({
 
           return (
             <div className="surface-card p-4 space-y-2.5">
-              <div className="text-xs font-semibold text-[var(--text-primary)]">
+              <div className="text-xs font-medium text-[var(--text-secondary)]">
                 Recent Played Matches
               </div>
               <div className="space-y-1.5">

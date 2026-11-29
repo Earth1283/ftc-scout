@@ -5,6 +5,7 @@ export type VendorId = DataVendorId | 'youtube' | LlmVendorId;
 
 export type ProxyMode = 'backend' | 'auto' | 'direct' | 'custom';
 export type ScanScope = 'event' | 'region' | 'team-list';
+export type AutoRefreshIntervalMinutes = 0 | 3 | 4 | 5;
 
 export interface VendorConfig {
   id: VendorId;
@@ -26,6 +27,7 @@ export interface VendorVault {
   targetRegion: string;
   customTeamList: string;
   scanTeamLimit: number | null;
+  autoRefreshMinutes?: AutoRefreshIntervalMinutes;
   globalProxyUrl?: string;
   activeLlmVendor: LlmVendorId;
   vendors: Record<VendorId, VendorConfig>;

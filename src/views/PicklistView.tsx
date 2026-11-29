@@ -12,6 +12,7 @@ import {
 } from '../core/analytics';
 import { TeamHoverTooltip } from '../components/TeamHoverTooltip';
 import { MarkdownRenderer } from '../components/MarkdownRenderer';
+import { formatVendorLabel } from '../utils/formatters';
 import type {
   AiBrief,
   CanonicalTeam,
@@ -133,7 +134,7 @@ export const PicklistView: React.FC<PicklistViewProps> = ({
 
   return (
     <div className="space-y-5">
-      <section className="surface-card-strong p-5 space-y-4">
+      <section className="surface-card p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="font-display font-extrabold text-2xl">
@@ -241,7 +242,7 @@ export const PicklistView: React.FC<PicklistViewProps> = ({
           <div className="p-4 bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-[6px] text-xs space-y-1.5">
             <div className="flex justify-between text-[11px] font-mono-num text-[var(--accent-orange)]">
               <span>
-                AI Picklist Critique · {critiqueBrief.vendor.toUpperCase()} ({critiqueBrief.model})
+                AI Picklist Critique · {formatVendorLabel(critiqueBrief.vendor)} ({critiqueBrief.model})
               </span>
               <span className="text-[var(--text-muted)]">
                 {new Date(critiqueBrief.createdAt).toLocaleTimeString()}
@@ -257,18 +258,18 @@ export const PicklistView: React.FC<PicklistViewProps> = ({
         )}
       </section>
 
-      <div className="surface-card overflow-hidden">
+      <div className="surface-card-strong overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
             <thead>
-              <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)] text-[11px] font-mono-num text-[var(--text-secondary)]">
-                <th className="py-3 px-3.5 text-left">Pick #</th>
-                <th className="py-3 px-3.5 text-left">Candidate Team</th>
-                <th className="py-3 px-3.5 text-right">Fit Score</th>
-                <th className="py-3 px-3.5 text-right">Comp Fit</th>
-                <th className="py-3 px-3.5 text-right">Tot / Auto / Tele / End</th>
-                <th className="py-3 px-3.5 text-left">Why They Fit</th>
-                <th className="py-3 px-3.5 text-right">Draft Controls</th>
+              <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)] text-[11px] font-sans font-medium text-[var(--text-muted)]">
+                <th className="py-3 px-3.5 text-left font-medium">Pick #</th>
+                <th className="py-3 px-3.5 text-left font-medium">Candidate Team</th>
+                <th className="py-3 px-3.5 text-right font-medium">Fit Score</th>
+                <th className="py-3 px-3.5 text-right font-medium">Comp Fit</th>
+                <th className="py-3 px-3.5 text-right font-medium">Tot / Auto / Tele / End</th>
+                <th className="py-3 px-3.5 text-left font-medium">Why They Fit</th>
+                <th className="py-3 px-3.5 text-right font-medium">Draft Controls</th>
               </tr>
             </thead>
             <tbody>
@@ -280,6 +281,7 @@ export const PicklistView: React.FC<PicklistViewProps> = ({
                 const dimmed =
                   team.picklistStatus === 'picked' ||
                   team.picklistStatus === 'dnp';
+                const shortlisted = team.picklistStatus === 'shortlisted';
 
                 return (
                   <tr
@@ -287,10 +289,18 @@ export const PicklistView: React.FC<PicklistViewProps> = ({
                     className={`border-b border-[var(--border-hairline)] last:border-b-0 transition-colors ${
                       dimmed
                         ? 'opacity-45 bg-[var(--bg-subtle)]/40'
-                        : 'hover:bg-[var(--bg-hover)]/70'
+                        : shortlisted
+                          ? 'border-l-2 border-l-[var(--ok-ink)] bg-[var(--ok-fill)]/20 hover:bg-[var(--ok-fill)]/30'
+                          : 'hover:bg-[var(--bg-hover)]/70'
                     }`}
                   >
-                    <td className="py-3 px-3.5 font-mono-num font-bold text-sm text-[var(--text-secondary)]">
+                    <td
+                      className={`py-3 px-3.5 font-mono-num ${
+                        entry.rank <= 3
+                          ? 'text-[var(--accent-orange)] text-base font-extrabold'
+                          : 'text-sm font-bold text-[var(--text-secondary)]'
+                      }`}
+                    >
                       {entry.rank}
                     </td>
                     <td className="py-3 px-3.5">
@@ -315,8 +325,8 @@ export const PicklistView: React.FC<PicklistViewProps> = ({
                           <span className="font-medium">{team.name}</span>
                           {(upcomingRelations.opponents[team.teamNumber]
                             ?.length ?? 0) > 0 && (
-                            <span className="px-1.5 py-0.5 text-[9px] font-mono-num font-bold bg-[var(--red-vibrant-fill)] text-[var(--red-vibrant-ink)] border border-[var(--red-vibrant-border)] rounded-[4px]">
-                              OPP
+                            <span className="px-1.5 py-0.5 text-[10px] font-sans font-semibold bg-[var(--red-vibrant-fill)] text-[var(--red-vibrant-ink)] border border-[var(--red-vibrant-border)] rounded-[4px]">
+                              Opp
                             </span>
                           )}
                         </button>
@@ -327,7 +337,7 @@ export const PicklistView: React.FC<PicklistViewProps> = ({
                         </div>
                       )}
                     </td>
-                    <td className="py-3 px-3.5 text-right font-mono-num font-bold text-sm text-[var(--accent-orange)]">
+                    <td className="py-3 px-3.5 text-right font-mono-num font-extrabold text-base text-[var(--accent-orange)]">
                       {entry.compositeScore}
                     </td>
                     <td className="py-3 px-3.5 text-right font-mono-num text-[var(--text-secondary)]">
@@ -347,7 +357,7 @@ export const PicklistView: React.FC<PicklistViewProps> = ({
                         {entry.fitHighlights.map((h) => (
                           <span
                             key={h}
-                            className="px-2 py-0.5 text-[11px] bg-[var(--ok-fill)] text-[var(--ok-ink)] border border-[var(--ok-border)] rounded-[4px]"
+                            className="px-2 py-0.5 text-[11px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-[4px]"
                           >
                             {h}
                           </span>

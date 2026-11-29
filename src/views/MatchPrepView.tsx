@@ -35,6 +35,7 @@ import {
 import { TeamHoverTooltip } from '../components/TeamHoverTooltip';
 import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import { MatchDetailBreakdown } from '../components/MatchDetailBreakdown';
+import { formatAllianceLabel, formatVendorLabel } from '../utils/formatters';
 
 interface MatchPrepViewProps {
   snapshot: ScoutSnapshot;
@@ -288,7 +289,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
         >
           <div className="font-mono-num font-bold text-xs leading-none flex items-center gap-1.5">
             <span>
-              #{teamNum} {isUs ? '(US)' : ''}
+              #{teamNum} {isUs ? '(Us)' : ''}
             </span>
             {isOpp && (
               <span
@@ -324,7 +325,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
           e.stopPropagation();
           setEditingModal({ match, initialTab: 'alliance' });
         }}
-        aria-label="Edit granular BIOBUZZ match data"
+        aria-label="Edit granular BioBuzz match data"
         className="ml-1.5 px-1.5 py-0.5 text-[10px] font-mono-num bg-[var(--accent-orange-soft)] text-[var(--accent-orange)] border border-[var(--accent-orange-border)] rounded-[4px] hover:brightness-110"
       >
         Tips {obs.redHiveTips}:{obs.blueHiveTips}
@@ -422,7 +423,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
             )}
           </div>
           <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-            All matches, aggregated OPR/DPR/CCWM &amp; RP tracking. Right-click any Qualifier match to enter granular BIOBUZZ data (Hive Tips, Flowers, RPs).
+            All matches, aggregated OPR/DPR/CCWM &amp; RP tracking. Right-click any Qualifier match to enter granular BioBuzz data (Hive Tips, Flowers, RPs).
           </p>
         </div>
 
@@ -499,7 +500,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                     : 'text-[var(--blue-ink)]'
                 }
               >
-                {matchSummary.highScoreMatch.alliance.toUpperCase()}
+                {formatAllianceLabel(matchSummary.highScoreMatch.alliance)}
               </span>
               {matchSummary.highScoreMatch.teams.map((num) => (
                 <button
@@ -519,7 +520,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
 
         <div className="surface-card p-3.5">
           <div className="text-[11px] text-[var(--text-muted)]">Avg Winning Score</div>
-          <div className="font-display font-bold text-2xl mt-1 font-mono-num">
+          <div className="font-display font-bold text-xl mt-1 font-mono-num">
             {fmtOpt(matchSummary.avgWinningScore)}
           </div>
           <div className="text-[11px] font-mono-num text-[var(--text-secondary)] mt-0.5">
@@ -645,15 +646,15 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)] text-[11px] font-mono-num text-[var(--text-secondary)]">
-                  <th className="py-2.5 px-3 text-left">Match</th>
-                  <th className="py-2.5 px-3 text-left">Status</th>
-                  <th className="py-2.5 px-3 text-left">Red Alliance</th>
-                  <th className="py-2.5 px-3 text-center">Score / Proj</th>
-                  <th className="py-2.5 px-3 text-left">Blue Alliance</th>
-                  <th className="py-2.5 px-3 text-right">Auto (R-B)</th>
-                  <th className="py-2.5 px-3 text-right">Win%</th>
-                  <th className="py-2.5 px-3 text-right">Actions</th>
+                <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)] text-[11px] font-sans font-medium text-[var(--text-muted)]">
+                  <th className="py-2.5 px-3 text-left font-medium">Match</th>
+                  <th className="py-2.5 px-3 text-left font-medium">Status</th>
+                  <th className="py-2.5 px-3 text-left font-medium">Red Alliance</th>
+                  <th className="py-2.5 px-3 text-center font-medium">Score / Proj</th>
+                  <th className="py-2.5 px-3 text-left font-medium">Blue Alliance</th>
+                  <th className="py-2.5 px-3 text-right font-medium">Auto (R-B)</th>
+                  <th className="py-2.5 px-3 text-right font-medium">Win%</th>
+                  <th className="py-2.5 px-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -724,7 +725,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                         onContextMenu={(e) => openQualifierContextMenu(e, proj)}
                         className={`border-b border-[var(--border-hairline)] transition-colors ${
                           proj.ourAlliance
-                            ? 'bg-[var(--accent-orange-soft)]/50 hover:bg-[var(--accent-orange-soft)]'
+                            ? 'bg-[var(--accent-orange-soft)]/45 hover:bg-[var(--accent-orange-soft)]/80 border-l-2 border-l-[var(--accent-orange)]'
                             : 'hover:bg-[var(--bg-hover)]/60'
                         }`}
                       >
@@ -754,10 +755,10 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                         </td>
                         <td className="py-2.5 px-3 font-mono-num whitespace-nowrap">
                           <span
-                            className={`px-1.5 py-0.5 text-[10px] rounded-[4px] border ${
+                            className={`px-1.5 py-0.5 text-[10px] rounded-[4px] ${
                               match.played
-                                ? 'bg-[var(--ok-fill)] text-[var(--ok-ink)] border-[var(--ok-border)]'
-                                : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--border-hairline)]'
+                                ? 'bg-[var(--ok-fill)]/70 text-[var(--ok-ink)]'
+                                : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
                             }`}
                           >
                             {match.played ? 'Played' : 'Upcoming'}
@@ -787,8 +788,8 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                               <span
                                 className={
                                   redWon
-                                    ? 'text-[var(--red-ink)] underline underline-offset-4'
-                                    : 'text-[var(--text-secondary)]'
+                                    ? 'text-[15px] font-extrabold text-[var(--red-ink)]'
+                                    : 'text-xs font-medium text-[var(--text-muted)]'
                                 }
                               >
                                 {match.scores.redTotal}
@@ -797,8 +798,8 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                               <span
                                 className={
                                   blueWon
-                                    ? 'text-[var(--blue-ink)] underline underline-offset-4'
-                                    : 'text-[var(--text-secondary)]'
+                                    ? 'text-[15px] font-extrabold text-[var(--blue-ink)]'
+                                    : 'text-xs font-medium text-[var(--text-muted)]'
                                 }
                               >
                                 {match.scores.blueTotal}
@@ -839,7 +840,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                                     : 'text-[var(--text-primary)]'
                               }`}
                             >
-                              {Math.round(ourProb * 100)}% (US)
+                              {Math.round(ourProb * 100)}% (Us)
                             </span>
                           ) : (
                             <span className="text-[var(--text-muted)]">
@@ -855,7 +856,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                                 onClick={() =>
                                   setEditingModal({ match, initialTab: 'alliance' })
                                 }
-                                aria-label="Edit granular BIOBUZZ scouting data"
+                                aria-label="Edit granular BioBuzz scouting data"
                                 className="btn-ghost h-7 px-2 text-[11px] inline-flex items-center gap-1"
                               >
                                 <NotePencil size={12} weight="bold" />
@@ -904,7 +905,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                                 {brief && (
                                   <div className="p-3 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[6px] text-xs space-y-1.5">
                                     <div className="text-[11px] font-mono-num text-[var(--accent-orange)]">
-                                      AI Strategy Card · {brief.vendor.toUpperCase()} ({brief.model})
+                                      AI Strategy Card · {formatVendorLabel(brief.vendor)} ({brief.model})
                                     </div>
                                     <MarkdownRenderer
                                       content={brief.content}
@@ -977,7 +978,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                             : 'bg-[var(--blue-vibrant-fill)] text-[var(--blue-vibrant-ink)] border-[var(--blue-vibrant-border)]'
                         }`}
                       >
-                        {proj.ourAlliance.toUpperCase()} · Win Prob {Math.round((ourProb ?? 0.5) * 100)}%
+                        {formatAllianceLabel(proj.ourAlliance)} · {Math.round((ourProb ?? 0.5) * 100)}% win
                       </span>
                     )}
                     {isQual && renderObservationBadge(match)}
@@ -1010,7 +1011,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                         className="btn-ghost h-8 px-2.5 text-xs inline-flex items-center gap-1.5"
                       >
                         <NotePencil size={13} weight="bold" />
-                        <span>Scout BIOBUZZ</span>
+                        <span>Scout BioBuzz</span>
                       </button>
                     )}
                     {match.played && match.scores && (
@@ -1059,7 +1060,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                         Red Alliance
                       </span>
                       <span
-                        className={`font-mono-num font-bold text-sm ${
+                        className={`font-mono-num font-extrabold text-base ${
                           isOurRed
                             ? 'text-[var(--red-vibrant-ink)]'
                             : 'text-[var(--red-ink)]'
@@ -1097,7 +1098,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                         Blue Alliance
                       </span>
                       <span
-                        className={`font-mono-num font-bold text-sm ${
+                        className={`font-mono-num font-extrabold text-base ${
                           isOurBlue
                             ? 'text-[var(--blue-vibrant-ink)]'
                             : 'text-[var(--blue-ink)]'
@@ -1194,7 +1195,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
                   <div className="px-4 py-3.5 bg-[var(--bg-subtle)] border-t border-[var(--border-hairline)] text-xs space-y-1.5">
                     <div className="flex items-center justify-between text-[11px] font-mono-num text-[var(--accent-orange)]">
                       <span>
-                        AI Strategy Card · {brief.vendor.toUpperCase()} ({brief.model})
+                        AI Strategy Card · {formatVendorLabel(brief.vendor)} ({brief.model})
                       </span>
                       <span className="text-[var(--text-muted)]">
                         Cached offline · {new Date(brief.createdAt).toLocaleTimeString()}
@@ -1224,7 +1225,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
         >
           <div className="px-3 py-1.5 border-b border-[var(--border-hairline)] flex items-center justify-between">
             <span className="font-mono-num font-bold text-[var(--accent-orange)]">
-              {contextMenu.match.label} · BIOBUZZ
+              {contextMenu.match.label} · BioBuzz
             </span>
             <span className="text-[10px] font-mono-num text-[var(--text-muted)]">
               Qualifier Menu
@@ -1265,7 +1266,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
             </button>
           </div>
 
-          <div className="px-3 pt-1.5 pb-0.5 text-[10px] font-mono-num uppercase text-[var(--text-muted)]">
+          <div className="px-3 pt-1.5 pb-0.5 text-[11px] font-sans font-medium text-[var(--text-muted)]">
             Scout Individual Robot
           </div>
           {contextMenu.match.red.map((num) => (
@@ -1279,7 +1280,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
               className="w-full px-3 py-1.5 text-left hover:bg-[var(--bg-hover)] flex items-center justify-between"
             >
               <span className="font-mono-num">
-                <span className="text-[var(--red-ink)] mr-1.5 font-bold">RED</span>
+                <span className="text-[var(--red-ink)] mr-1.5 font-semibold">Red</span>
                 #{num}
               </span>
               <span className="text-[11px] text-[var(--text-muted)] truncate max-w-[130px]">
@@ -1298,7 +1299,7 @@ export const MatchPrepView: React.FC<MatchPrepViewProps> = ({
               className="w-full px-3 py-1.5 text-left hover:bg-[var(--bg-hover)] flex items-center justify-between"
             >
               <span className="font-mono-num">
-                <span className="text-[var(--blue-ink)] mr-1.5 font-bold">BLU</span>
+                <span className="text-[var(--blue-ink)] mr-1.5 font-semibold">Blue</span>
                 #{num}
               </span>
               <span className="text-[11px] text-[var(--text-muted)] truncate max-w-[130px]">
